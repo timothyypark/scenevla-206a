@@ -15,7 +15,8 @@
     <h3>Waypoint accuracy does not guarantee navigation</h3>
     <div class="table-scroll"><table><thead><tr><th>Planner</th><th>Offline mean 1.5 s endpoint error</th><th>Original closed-loop course</th></tr></thead><tbody><tr><td>Parent checkpoint</td><td>26.96 cm</td><td>3/9</td></tr><tr><td>DroneVLN continuation</td><td>19.68 cm</td><td>2/9</td></tr><tr><td>GPT-6.2 Astra</td><td>20.59 cm</td><td>6/9</td></tr></tbody></table></div>
     <p class="caption">Offline test: 24 expert exposures from six held-out composition episodes. Closed-loop test: separate nine-start course.</p>
-    <p>Fine-tuning improved the offline endpoint error over the parent checkpoint but not closed-loop completion. Original-course median per-flight tracking RMSE was 1.76 cm for DroneVLN and 1.77 cm for Astra, indicating that both could track their simulated references closely despite differing task success.</p>
+    <p>Fine-tuning improved offline endpoint error but not closed-loop completion. Original-course median tracking RMSE was 1.76 cm for DroneVLN and 1.77 cm for Astra despite different task success.</p>
+    <figure class="figure video-figure replay"><video src="assets/media/original-gate-comparison.mp4" controls playsinline preload="metadata" width="1280" height="438" aria-label="Matched original course drone navigation replay, both policies passing the lower gate"></video><figcaption><strong>Original course · lower-gate passage (O03).</strong> DroneVLN (left) and Astra (right) both complete the task; Astra clears the gate earlier.</figcaption></figure>
   </article>
   <article class="subsection">
     <h3>Matched navigation trials</h3>
@@ -28,13 +29,18 @@
       <div class="axis"><span>0%</span><span>50%</span><span>100%</span></div>
     </div>
     <p>The three Scene 2 cohorts repeat the same 11 task definitions; they are not independent samples. Changing only launch XY coordinates from the photo layout to the blue-mat layout reduced Astra's completion from 10/11 to 5/11. DroneVLN remained at 1/11. Astra generally completed more tasks, but its median request latency was 7.48–8.48 s compared with 0.20–0.22 s for DroneVLN across the documented cohorts.</p>
+    <figure class="figure video-figure replay"><video src="assets/media/warehouse-gate-comparison.mp4" controls playsinline preload="metadata" width="1280" height="438" aria-label="Matched blue-mat right-gate-to-dinosaur replay comparing DroneVLN and Astra"></video><figcaption><strong>Scene 2 · right gate to dinosaur (M11).</strong> DroneVLN (left) and Astra (right): all 16 plans per model were accepted; only Astra completes the mission.</figcaption></figure>
+    <details class="technical-detail">
+      <summary>Individual camera and world replays</summary>
+      <div class="detail-content"><a href="assets/media/warehouse-dronevln.mp4" target="_blank" rel="noopener">DroneVLN ↗</a> · <a href="assets/media/warehouse-astra.mp4" target="_blank" rel="noopener">Astra ↗</a></div>
+    </details>
     <div class="note pending"><strong>Needs confirmation:</strong> slide 16 reports DroneVLN/Astra at 5/9 vs 6/9 (Scene 1) and 2/22 vs 20/22 (Scene 2). The identified repository runs differ; checkpoint selection and cohort aggregation are unresolved. We do not combine these results.</div>
     <details class="technical-detail">
       <summary>Scoring, checkpoint and latency details</summary>
       <div class="detail-content">
         <p>DroneVLN is the Ben-3ep continuation (step 2208), initialized from step 11926; Astra used calibrated Codex guidance. Four original Astra recordings were reused. Successful missions required ordered full-body portal exit where applicable, required views in the final second, terminal peak speed ≤0.12 m/s and a clean end without contact. The 0.5/1.0/1.5 s waypoint horizons were executed with 2× time scaling.</p>
         <div class="table-scroll"><table><thead><tr><th>Cohort</th><th>DroneVLN median request</th><th>Astra median request</th></tr></thead><tbody><tr><td>Original course</td><td>0.204 s</td><td>7.981 s</td></tr><tr><td>Initial prism</td><td>0.219 s</td><td>8.227 s</td></tr><tr><td>Photo layout</td><td>0.221 s</td><td>8.480 s</td></tr><tr><td>Blue-mat layout</td><td>0.218 s</td><td>7.481 s</td></tr></tbody></table></div>
-        <p>Request medians pool individual requests including worker overhead. Tracking RMSE measures error relative to the generated reference in simulation, not expert error or real-vehicle tracking. In blue-mat M11, both planners had 16/16 accepted requests, but only Astra cleared the passage and completed the mission.</p>
+        <p>Request medians pool individual requests including worker overhead. Tracking RMSE measures error relative to the generated reference in simulation, not expert error or real-vehicle tracking.</p>
       </div>
     </details>
     <p class="source-line">Sources: <a href="#src-dossier">matched runs and continuous release</a>; <a href="#src-slides">slide 16</a>.</p>

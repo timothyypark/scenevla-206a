@@ -42,21 +42,14 @@ html = f"""<!doctype html>
         <p class="hero-kicker">UC Berkeley · Fall 2026 · Group 42</p>
         <h1>SceneVLA</h1>
         <p class="hero-subtitle">Scene-Graph-Grounded Language Navigation for Drones</p>
-        <p class="hero-description">From reconstructing an indoor flight space and modeling vehicle dynamics to learning waypoint predictions and demonstrating language-guided flight.</p>
+        <p class="hero-description">A reconstructed warehouse, dynamics-aware simulation and language-guided flight.</p>
         <p class="authors">Timothy Park &amp; Surya Suresh</p>
         <div class="hero-actions"><a class="button-link primary" href="#implementation">Explore implementation</a><a class="button-link ghost" href="#results">View results</a></div>
       </div>
-      <div class="hero-visual">
-        <div class="hero-visual-heading"><span>System overview</span><span>Simulation &amp; physical demo</span></div>
-        <div class="hero-steps">
-          <div><span>01</span><strong>Representative environment</strong><small>Visual reconstruction + metric geometry</small></div>
-          <div><span>02</span><strong>Dynamics-aware simulation</strong><small>Control, qualification and data generation</small></div>
-          <div><span>03</span><strong>Language-guided waypoints</strong><small>Matched simulation experiments</small></div>
-          <div><span>04</span><strong>Physical demonstration</strong><small>GPT-6.2 Astra + PID feedback</small></div>
-        </div>
-        <div class="hero-visual-footer"><span>Scene understanding</span><span>→</span><span>Waypoints</span><span>→</span><span>Control</span></div>
-        <p class="visual-caption">Simulation and hardware results are reported separately.</p>
-      </div>
+      <figure class="hero-visual hero-image">
+        <img src="assets/media/onboard-view.jpg" alt="Simulated onboard view toward the right gate opening and dinosaur landmark" width="640" height="360" fetchpriority="high">
+        <figcaption>Simulated camera view · Scene 2</figcaption>
+      </figure>
     </div>
   </header>
   <div class="layout">
@@ -87,8 +80,14 @@ class Validate(HTMLParser):
                 self.anchors.append(href[1:])
             elif not re.match(r"^[a-z]+:", href) and href:
                 self.assets.append(href)
-        if tag in {"img", "script"}:
-            self.assets.append(attrs["src"])
+        if tag in {"img", "script", "video", "source"}:
+            if "src" in attrs:
+                self.assets.append(attrs["src"])
+            if tag == "video" and "poster" in attrs:
+                self.assets.append(attrs["poster"])
+            if tag == "video":
+                assert "controls" in attrs, "Video requires user controls"
+                assert "autoplay" not in attrs, "Video must not autoplay"
             if tag == "img":
                 assert attrs.get("alt"), "Image missing alternative text"
         if tag == "link" and attrs.get("rel") == "stylesheet":

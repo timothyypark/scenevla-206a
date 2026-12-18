@@ -1,0 +1,69 @@
+{
+  "repository": "timothyypark/isaac_drone_vla",
+  "commit": "4bae68be0d071bf491e35f40e30326992bbc2903",
+  "media": [
+    {
+      "site_path": "assets/media/warehouse-bare.mp4",
+      "source_path": "docs/vla/evidence/warehouse_flythroughs/warehouse-night-2-bare-360.mp4",
+      "sha256": "c027855f2cd0cf87a7fc88866c6d9fb0c4e32c55c14cd4063b97837f40f9fd42",
+      "bytes": 12457232,
+      "context": "Slide 8, exact source filename; bare second warehouse free-camera tour"
+    },
+    {
+      "site_path": "assets/media/warehouse-populated.mp4",
+      "source_path": "docs/vla/evidence/warehouse_flythroughs/warehouse-night-2-placed-360.mp4",
+      "sha256": "d59f35671147dc12ca005f26c28bbea6c533749c678e8f2cb15b06ce93645fc2",
+      "bytes": 13223654,
+      "context": "Slide 8, exact source filename; populated second warehouse free-camera tour"
+    },
+    {
+      "site_path": "assets/media/warehouse-first-scene.mp4",
+      "source_path": "docs/vla/evidence/warehouse_flythroughs/warehouse-night-bare-360.mp4",
+      "sha256": "9c6dd58a0077ef84fbf2536a4bb8e15800be145f9246947cf631dcda98f6ef7d",
+      "bytes": 12645374,
+      "context": "Slide 7, exact source filename; original bare warehouse free-camera tour"
+    },
+    {
+      "site_path": "assets/media/onboard-view.jpg",
+      "source_path": "docs/vla/evidence/warehouse_blue_mat/verification/first-person-gate_2_right_to_dinosaur.jpg",
+      "sha256": "6674c49da5d9d4e293bc28eb79534318054e7b5c9e607487a5a206c94031fccc",
+      "bytes": 55722,
+      "context": "Scene 2 mat-start verification image; not a real-flight photograph"
+    },
+    {
+      "site_path": "assets/media/gate-colliders.png",
+      "source_path": "docs/vla/evidence/pvc/stacked_01_colliders.png",
+      "sha256": "2031e8f9fffc9c7207892c84dbb071d3e53b9ba7ec44e8238671c26c3f65cb40",
+      "bytes": 323623,
+      "context": "Simulation gate collision geometry"
+    },
+    {
+      "site_path": "assets/media/original-gate-comparison.mp4",
+      "source_path": "docs/vla/evidence/ben_checkpoint_comparison/replays-30fps/gate_pass/2-worlds.mp4",
+      "sha256": "453a403ae025de8b7bff581ab4f7c88cbdee3f78c29dc5a580a03b7886719062",
+      "bytes": 1419335,
+      "context": "O03, both policies complete lower gate; documented counterpart to slides 13\u201314, not verified exact slide file"
+    },
+    {
+      "site_path": "assets/media/warehouse-gate-comparison.mp4",
+      "source_path": "docs/vla/evidence/warehouse_blue_mat/videos-30fps/gate_2_right_to_dinosaur/2-worlds.mp4",
+      "sha256": "5afcc1c05ce30d4b4ebeab58bc5534af44df50be456e774af25abad70b78a9e8",
+      "bytes": 844896,
+      "context": "M11, Astra succeeds, DroneVLN does not; documented counterpart to slide 15, not verified exact slide file"
+    },
+    {
+      "site_path": "assets/media/warehouse-dronevln.mp4",
+      "source_path": "docs/vla/evidence/warehouse_blue_mat/videos-30fps/gate_2_right_to_dinosaur/1-DroneVLN.mp4",
+      "sha256": "5ce9b23e91973601436f53c1cc74d82c6b22ac4daa926b87fd14be68ea100d20",
+      "bytes": 3262586,
+      "context": "M11 DroneVLN individual view; not verified exact slide 15 clip"
+    },
+    {
+      "site_path": "assets/media/warehouse-astra.mp4",
+      "source_path": "docs/vla/evidence/warehouse_blue_mat/videos-30fps/gate_2_right_to_dinosaur/3-Astra.mp4",
+      "sha256": "03ac2973b6fe561032066f50ff06f23550ddaa686d06a0a9bfb77bce8b17b17d",
+      "bytes": 2669953,
+      "context": "M11 Astra individual view; not verified exact slide 15 clip"
+    }
+  ]
+}

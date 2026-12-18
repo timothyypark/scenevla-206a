@@ -18,21 +18,14 @@
         <p class="hero-kicker">UC Berkeley · Fall 2026 · Group 42</p>
         <h1>SceneVLA</h1>
         <p class="hero-subtitle">Scene-Graph-Grounded Language Navigation for Drones</p>
-        <p class="hero-description">From reconstructing an indoor flight space and modeling vehicle dynamics to learning waypoint predictions and demonstrating language-guided flight.</p>
+        <p class="hero-description">A reconstructed warehouse, dynamics-aware simulation and language-guided flight.</p>
         <p class="authors">Timothy Park &amp; Surya Suresh</p>
         <div class="hero-actions"><a class="button-link primary" href="#implementation">Explore implementation</a><a class="button-link ghost" href="#results">View results</a></div>
       </div>
-      <div class="hero-visual">
-        <div class="hero-visual-heading"><span>System overview</span><span>Simulation &amp; physical demo</span></div>
-        <div class="hero-steps">
-          <div><span>01</span><strong>Representative environment</strong><small>Visual reconstruction + metric geometry</small></div>
-          <div><span>02</span><strong>Dynamics-aware simulation</strong><small>Control, qualification and data generation</small></div>
-          <div><span>03</span><strong>Language-guided waypoints</strong><small>Matched simulation experiments</small></div>
-          <div><span>04</span><strong>Physical demonstration</strong><small>GPT-6.2 Astra + PID feedback</small></div>
-        </div>
-        <div class="hero-visual-footer"><span>Scene understanding</span><span>→</span><span>Waypoints</span><span>→</span><span>Control</span></div>
-        <p class="visual-caption">Simulation and hardware results are reported separately.</p>
-      </div>
+      <figure class="hero-visual hero-image">
+        <img src="assets/media/onboard-view.jpg" alt="Simulated onboard view toward the right gate opening and dinosaur landmark" width="640" height="360" fetchpriority="high">
+        <figcaption>Simulated camera view · Scene 2</figcaption>
+      </figure>
     </div>
   </header>
   <div class="layout">
@@ -51,11 +44,10 @@
   <div class="split">
     <div>
       <h3>Motivation</h3>
-      <p>Warehouses contain vertical space that ground robots cannot easily access. A drone could navigate between storage and transfer locations without requiring every route to be programmed manually. Recognizing a destination, however, does not guarantee the drone can reach it.</p>
-      <p>For example, a mapped warehouse could use such navigation for inspection. Our indoor course represented storage racks with PVC gates, charging with a home location and transfer stations with a corgi and dinosaur. A command such as “Fly through the right opening of gate 2, then look at the dinosaur” requires clearing the correct opening with the entire aircraft and then acquiring the target.</p>
-      <p>We focus on navigation within a known environment, not autonomous warehouse deployment or inventory handling.</p>
+      <p>Warehouse drones could use vertical space to navigate between storage and transfer locations. Our indoor testbed represents racks with PVC gates and destinations with a corgi, dinosaur and home location.</p>
+      <p>“Fly through the right opening of gate 2, then look at the dinosaur” requires more than recognition: the aircraft must clear the opening and acquire the target within a known map.</p>
     </div>
-    <figure class="figure compact"><img src="assets/figures/launch-map.png" alt="Simulation course map with gate footprints, landmarks and blue-mat launch positions." loading="lazy"><figcaption>Photo-based simulation layout showing original and blue-mat launch positions. Metric map, not a photograph.</figcaption></figure>
+    <figure class="figure compact"><img src="assets/figures/launch-map.png" alt="Simulation course map with gate footprints, landmarks and blue-mat launch positions." loading="lazy"><figcaption>Photo-based simulation layout showing blue-mat launch positions and landmarks.</figcaption></figure>
   </div>
   <p class="source-line">Sources: <a href="#src-slides">slides 1–4</a>; <a href="#src-dossier">project dossier</a>.</p>
 </section>
@@ -94,19 +86,20 @@
   </div>
   <article class="subsection" id="geometry">
     <h3>Reconstructing the flight space</h3>
-    <div class="split">
-      <div>
-        <p>We used 3D Gaussian splatting to reconstruct the appearance of the environment and separate metric geometry to define gates and collisions. Image correspondences constrain camera poses and scene structure through the projection model from class:</p>
-        <div class="equation" role="math" aria-label="Homogeneous image point is proportional to intrinsic matrix times extrinsic transformation times world point">λ p̃ = K [R<sub>CW</sub> | t<sub>CW</sub>] P̃<sub>W</sub></div>
-        <p>We placed the visual scene in a consistent metric frame and adjusted gate and landmark locations to fit the simulated course. The splats provide visual observations; the metric geometry determines physical clearance.</p>
-      </div>
-      <figure class="figure"><img src="assets/figures/placement-plan.png" alt="Photo-based gate and landmark estimates compared with the adopted simulation layout." loading="lazy"><figcaption>Photo-based estimates (left) and feasible simulation layout (right).</figcaption></figure>
+    <p>We reconstructed the warehouse's appearance with 3D Gaussian splatting and added metric gates and collisions in Isaac Sim. Image correspondences constrain camera poses and scene structure through the projection model from class:</p>
+    <div class="equation" role="math" aria-label="Homogeneous image point is proportional to intrinsic matrix times extrinsic transformation times world point">λ p̃ = K [R<sub>CW</sub> | t<sub>CW</sub>] P̃<sub>W</sub></div>
+    <div class="paired-media" aria-label="Warehouse reconstruction before and after placing simulation assets">
+      <figure class="figure video-figure"><video src="assets/media/warehouse-bare.mp4" controls playsinline preload="metadata" width="1920" height="1080" aria-label="Bare warehouse Gaussian splat free-camera tour"></video><figcaption><strong>Reconstructed scene</strong> · Gaussian splat</figcaption></figure>
+      <figure class="figure video-figure"><video src="assets/media/warehouse-populated.mp4" controls playsinline preload="metadata" width="1920" height="1080" aria-label="Warehouse with placed gates and landmarks free-camera tour"></video><figcaption><strong>Simulation scene</strong> · Added gates and landmarks</figcaption></figure>
     </div>
+    <p class="caption">Repository free-camera tours named in slide 8. Splats provide visual observations; metric geometry determines clearance.</p>
     <details class="technical-detail">
       <summary>Reconstruction and alignment evidence</summary>
       <div class="detail-content">
         <p>Three photo alignments using SuperPoint and LightGlue had 135, 180 and 349 inliers and median reprojection errors of 1.7–1.9 pixels at 1,000-pixel width. Perimeter-fit RMS residual was 0.253 m; the gate and landmark arrangement shifted inward by 0.99–1.36 m. The final layout is representative, not an exact metric replica.</p>
         <p>Gaussian primitives were reduced from 2,171,367 to 1,093,001. Neither reprojection error nor primitive count directly establishes real-world localization accuracy or rendering speed.</p>
+        <figure class="figure"><img src="assets/figures/placement-plan.png" alt="Photo-based gate and landmark estimates compared with the adopted simulation layout" loading="lazy"><figcaption>Photo-based estimates (left) and feasible simulation layout (right).</figcaption></figure>
+        <p><a href="assets/media/warehouse-first-scene.mp4" target="_blank" rel="noopener">Original warehouse reconstruction tour (slide 7)</a></p>
       </div>
     </details>
     <p class="pending-text"><strong>Needs confirmation:</strong> matched real/sim images and reconstruction calibration details.</p>
@@ -165,9 +158,12 @@
     <p>None of the initial 1,000 kinematic paths qualified unchanged: 598 had clearance issues and 402 exceeded motion constraints. We therefore executed candidates through the simulated controller, then checked feasibility before rendering.</p>
     <div class="pipeline short" aria-label="Synthetic dataset generation"><div><strong>Propose</strong><span>Route and targets</span></div><div><strong>Execute</strong><span>Simulated tracking</span></div><div><strong>Qualify</strong><span>Clearance and dynamics</span></div><div><strong>Render</strong><span>RGB, pose and labels</span></div></div>
     <p>Analysis of 24 human-flown simulator trajectories informed a continuous generator that carries position, velocity and acceleration across collection knots instead of unnecessarily stopping at intermediate targets. Qualification included nominal flights and mass/authority perturbations with start offsets.</p>
-    <div class="two-grid">
-      <div class="mini-card"><h4>Configuration space</h4><p>With a conservative vehicle radius of 0.337 m, a 1.169 m opening leaves an ideal center-path half-width margin of 0.248 m. Validation checks passage traversal and clearance, not just plane intersection.</p></div>
-      <div class="mini-card"><h4>Trajectory planning</h4><p>The separate online executor uses PCHIP and cubic Hermite interpolation for continuous-velocity references, checked against 1.25 m/s velocity, 4 m/s² acceleration and 1.5 rad/s yaw rate. Acceleration can jump at interpolation knots.</p></div>
+    <div class="split collision-evidence">
+      <div>
+        <h4>Configuration space</h4><p>In Scene 2, a conservative vehicle radius of 0.337 m and a 1.169 m opening leave an ideal center-path half-width margin of 0.248 m. Validation checks full passage and clearance.</p>
+        <h4>Trajectory planning</h4><p>The separate online executor uses PCHIP and cubic Hermite interpolation for continuous-velocity references, checked against 1.25 m/s, 4 m/s² and 1.5 rad/s yaw rate. Acceleration can jump at knots.</p>
+      </div>
+      <figure class="figure"><img src="assets/media/gate-colliders.png" alt="Cyan wireframe outlines the simulated PVC gate collision geometry" width="640" height="360" loading="lazy"><figcaption>Original-course PVC gate collision geometry overlaid on the visual reconstruction.</figcaption></figure>
     </div>
     <details class="technical-detail">
       <summary>Pilot analysis and qualification settings</summary>
@@ -222,7 +218,8 @@
     <h3>Waypoint accuracy does not guarantee navigation</h3>
     <div class="table-scroll"><table><thead><tr><th>Planner</th><th>Offline mean 1.5 s endpoint error</th><th>Original closed-loop course</th></tr></thead><tbody><tr><td>Parent checkpoint</td><td>26.96 cm</td><td>3/9</td></tr><tr><td>DroneVLN continuation</td><td>19.68 cm</td><td>2/9</td></tr><tr><td>GPT-6.2 Astra</td><td>20.59 cm</td><td>6/9</td></tr></tbody></table></div>
     <p class="caption">Offline test: 24 expert exposures from six held-out composition episodes. Closed-loop test: separate nine-start course.</p>
-    <p>Fine-tuning improved the offline endpoint error over the parent checkpoint but not closed-loop completion. Original-course median per-flight tracking RMSE was 1.76 cm for DroneVLN and 1.77 cm for Astra, indicating that both could track their simulated references closely despite differing task success.</p>
+    <p>Fine-tuning improved offline endpoint error but not closed-loop completion. Original-course median tracking RMSE was 1.76 cm for DroneVLN and 1.77 cm for Astra despite different task success.</p>
+    <figure class="figure video-figure replay"><video src="assets/media/original-gate-comparison.mp4" controls playsinline preload="metadata" width="1280" height="438" aria-label="Matched original course drone navigation replay, both policies passing the lower gate"></video><figcaption><strong>Original course · lower-gate passage (O03).</strong> DroneVLN (left) and Astra (right) both complete the task; Astra clears the gate earlier.</figcaption></figure>
   </article>
   <article class="subsection">
     <h3>Matched navigation trials</h3>
@@ -235,13 +232,18 @@
       <div class="axis"><span>0%</span><span>50%</span><span>100%</span></div>
     </div>
     <p>The three Scene 2 cohorts repeat the same 11 task definitions; they are not independent samples. Changing only launch XY coordinates from the photo layout to the blue-mat layout reduced Astra's completion from 10/11 to 5/11. DroneVLN remained at 1/11. Astra generally completed more tasks, but its median request latency was 7.48–8.48 s compared with 0.20–0.22 s for DroneVLN across the documented cohorts.</p>
+    <figure class="figure video-figure replay"><video src="assets/media/warehouse-gate-comparison.mp4" controls playsinline preload="metadata" width="1280" height="438" aria-label="Matched blue-mat right-gate-to-dinosaur replay comparing DroneVLN and Astra"></video><figcaption><strong>Scene 2 · right gate to dinosaur (M11).</strong> DroneVLN (left) and Astra (right): all 16 plans per model were accepted; only Astra completes the mission.</figcaption></figure>
+    <details class="technical-detail">
+      <summary>Individual camera and world replays</summary>
+      <div class="detail-content"><a href="assets/media/warehouse-dronevln.mp4" target="_blank" rel="noopener">DroneVLN ↗</a> · <a href="assets/media/warehouse-astra.mp4" target="_blank" rel="noopener">Astra ↗</a></div>
+    </details>
     <div class="note pending"><strong>Needs confirmation:</strong> slide 16 reports DroneVLN/Astra at 5/9 vs 6/9 (Scene 1) and 2/22 vs 20/22 (Scene 2). The identified repository runs differ; checkpoint selection and cohort aggregation are unresolved. We do not combine these results.</div>
     <details class="technical-detail">
       <summary>Scoring, checkpoint and latency details</summary>
       <div class="detail-content">
         <p>DroneVLN is the Ben-3ep continuation (step 2208), initialized from step 11926; Astra used calibrated Codex guidance. Four original Astra recordings were reused. Successful missions required ordered full-body portal exit where applicable, required views in the final second, terminal peak speed ≤0.12 m/s and a clean end without contact. The 0.5/1.0/1.5 s waypoint horizons were executed with 2× time scaling.</p>
         <div class="table-scroll"><table><thead><tr><th>Cohort</th><th>DroneVLN median request</th><th>Astra median request</th></tr></thead><tbody><tr><td>Original course</td><td>0.204 s</td><td>7.981 s</td></tr><tr><td>Initial prism</td><td>0.219 s</td><td>8.227 s</td></tr><tr><td>Photo layout</td><td>0.221 s</td><td>8.480 s</td></tr><tr><td>Blue-mat layout</td><td>0.218 s</td><td>7.481 s</td></tr></tbody></table></div>
-        <p>Request medians pool individual requests including worker overhead. Tracking RMSE measures error relative to the generated reference in simulation, not expert error or real-vehicle tracking. In blue-mat M11, both planners had 16/16 accepted requests, but only Astra cleared the passage and completed the mission.</p>
+        <p>Request medians pool individual requests including worker overhead. Tracking RMSE measures error relative to the generated reference in simulation, not expert error or real-vehicle tracking.</p>
       </div>
     </details>
     <p class="source-line">Sources: <a href="#src-dossier">matched runs and continuous release</a>; <a href="#src-slides">slide 16</a>.</p>
@@ -294,6 +296,7 @@
   <details class="technical-detail">
     <summary>Additional source references and figure credits</summary>
     <div class="detail-content">
+      <p>Selected simulation media: <a href="https://github.com/timothyypark/scenevla-206a/blob/main/docs/media-sources.json">source paths and SHA-256 checksums</a>. Warehouse tours match slide filenames; replays are documented task examples, not verified exact slide exports.</p>
       <p>Source figures: <a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/docs/vla/evidence/warehouse_blue_mat/verification/launch-map.png">launch map</a>, <a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/docs/vla/evidence/warehouse_photo_layout/verification/placement-plan.png">placement analysis</a>, <a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/docs/vla/evidence/ben_flights/flight-controls.png">pilot analysis</a>.</p>
       <p><a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/docs/vla/evidence/expert_transit/README.md">Continuous-generation documentation</a> · <a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/scripts/run_vla_inference.sh">Inference launch script</a> · <a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/docs/vla/videos.md">Simulation video library</a>. Private links; the 16-start comparison is in the dossier.</p>
       <p>Course references: Fall 2026 final-project guidelines and lectures 0B–2B, 5A, 6A/B, 10A, 10B. Supplied Spring 2026 report instructions inform the seven-section checklist, pending confirmation.</p>

@@ -9,19 +9,20 @@
   </div>
   <article class="subsection" id="geometry">
     <h3>Reconstructing the flight space</h3>
-    <div class="split">
-      <div>
-        <p>We used 3D Gaussian splatting to reconstruct the appearance of the environment and separate metric geometry to define gates and collisions. Image correspondences constrain camera poses and scene structure through the projection model from class:</p>
-        <div class="equation" role="math" aria-label="Homogeneous image point is proportional to intrinsic matrix times extrinsic transformation times world point">λ p̃ = K [R<sub>CW</sub> | t<sub>CW</sub>] P̃<sub>W</sub></div>
-        <p>We placed the visual scene in a consistent metric frame and adjusted gate and landmark locations to fit the simulated course. The splats provide visual observations; the metric geometry determines physical clearance.</p>
-      </div>
-      <figure class="figure"><img src="assets/figures/placement-plan.png" alt="Photo-based gate and landmark estimates compared with the adopted simulation layout." loading="lazy"><figcaption>Photo-based estimates (left) and feasible simulation layout (right).</figcaption></figure>
+    <p>We reconstructed the warehouse's appearance with 3D Gaussian splatting and added metric gates and collisions in Isaac Sim. Image correspondences constrain camera poses and scene structure through the projection model from class:</p>
+    <div class="equation" role="math" aria-label="Homogeneous image point is proportional to intrinsic matrix times extrinsic transformation times world point">λ p̃ = K [R<sub>CW</sub> | t<sub>CW</sub>] P̃<sub>W</sub></div>
+    <div class="paired-media" aria-label="Warehouse reconstruction before and after placing simulation assets">
+      <figure class="figure video-figure"><video src="assets/media/warehouse-bare.mp4" controls playsinline preload="metadata" width="1920" height="1080" aria-label="Bare warehouse Gaussian splat free-camera tour"></video><figcaption><strong>Reconstructed scene</strong> · Gaussian splat</figcaption></figure>
+      <figure class="figure video-figure"><video src="assets/media/warehouse-populated.mp4" controls playsinline preload="metadata" width="1920" height="1080" aria-label="Warehouse with placed gates and landmarks free-camera tour"></video><figcaption><strong>Simulation scene</strong> · Added gates and landmarks</figcaption></figure>
     </div>
+    <p class="caption">Repository free-camera tours named in slide 8. Splats provide visual observations; metric geometry determines clearance.</p>
     <details class="technical-detail">
       <summary>Reconstruction and alignment evidence</summary>
       <div class="detail-content">
         <p>Three photo alignments using SuperPoint and LightGlue had 135, 180 and 349 inliers and median reprojection errors of 1.7–1.9 pixels at 1,000-pixel width. Perimeter-fit RMS residual was 0.253 m; the gate and landmark arrangement shifted inward by 0.99–1.36 m. The final layout is representative, not an exact metric replica.</p>
         <p>Gaussian primitives were reduced from 2,171,367 to 1,093,001. Neither reprojection error nor primitive count directly establishes real-world localization accuracy or rendering speed.</p>
+        <figure class="figure"><img src="assets/figures/placement-plan.png" alt="Photo-based gate and landmark estimates compared with the adopted simulation layout" loading="lazy"><figcaption>Photo-based estimates (left) and feasible simulation layout (right).</figcaption></figure>
+        <p><a href="assets/media/warehouse-first-scene.mp4" target="_blank" rel="noopener">Original warehouse reconstruction tour (slide 7)</a></p>
       </div>
     </details>
     <p class="pending-text"><strong>Needs confirmation:</strong> matched real/sim images and reconstruction calibration details.</p>
@@ -80,9 +81,12 @@
     <p>None of the initial 1,000 kinematic paths qualified unchanged: 598 had clearance issues and 402 exceeded motion constraints. We therefore executed candidates through the simulated controller, then checked feasibility before rendering.</p>
     <div class="pipeline short" aria-label="Synthetic dataset generation"><div><strong>Propose</strong><span>Route and targets</span></div><div><strong>Execute</strong><span>Simulated tracking</span></div><div><strong>Qualify</strong><span>Clearance and dynamics</span></div><div><strong>Render</strong><span>RGB, pose and labels</span></div></div>
     <p>Analysis of 24 human-flown simulator trajectories informed a continuous generator that carries position, velocity and acceleration across collection knots instead of unnecessarily stopping at intermediate targets. Qualification included nominal flights and mass/authority perturbations with start offsets.</p>
-    <div class="two-grid">
-      <div class="mini-card"><h4>Configuration space</h4><p>With a conservative vehicle radius of 0.337 m, a 1.169 m opening leaves an ideal center-path half-width margin of 0.248 m. Validation checks passage traversal and clearance, not just plane intersection.</p></div>
-      <div class="mini-card"><h4>Trajectory planning</h4><p>The separate online executor uses PCHIP and cubic Hermite interpolation for continuous-velocity references, checked against 1.25 m/s velocity, 4 m/s² acceleration and 1.5 rad/s yaw rate. Acceleration can jump at interpolation knots.</p></div>
+    <div class="split collision-evidence">
+      <div>
+        <h4>Configuration space</h4><p>In Scene 2, a conservative vehicle radius of 0.337 m and a 1.169 m opening leave an ideal center-path half-width margin of 0.248 m. Validation checks full passage and clearance.</p>
+        <h4>Trajectory planning</h4><p>The separate online executor uses PCHIP and cubic Hermite interpolation for continuous-velocity references, checked against 1.25 m/s, 4 m/s² and 1.5 rad/s yaw rate. Acceleration can jump at knots.</p>
+      </div>
+      <figure class="figure"><img src="assets/media/gate-colliders.png" alt="Cyan wireframe outlines the simulated PVC gate collision geometry" width="640" height="360" loading="lazy"><figcaption>Original-course PVC gate collision geometry overlaid on the visual reconstruction.</figcaption></figure>
     </div>
     <details class="technical-detail">
       <summary>Pilot analysis and qualification settings</summary>
