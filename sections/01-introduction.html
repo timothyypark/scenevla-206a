@@ -1,20 +1,14 @@
 <section id="introduction" class="report-section" aria-labelledby="introduction-title">
   <div class="section-top"><span class="section-index">01 / INTRODUCTION</span><h2 id="introduction-title">Navigating a scene, not just an image</h2></div>
-  <p class="lead">Our project investigates how a drone can use a language instruction and knowledge of its environment to navigate towards a goal. We built a simulation of an indoor drone course, generated navigation data qualified in closed-loop simulation, evaluated scene-conditioned waypoint planners, and separately demonstrated a language-guided system on a physical drone.</p>
+  <p class="lead">Our project investigates how a drone can navigate an indoor environment using a language instruction, camera observations and a known scene graph. We built a representative simulation, generated flight data qualified in closed-loop simulation, compared a fine-tuned waypoint model with a general-purpose multimodal planner and separately demonstrated language-guided flight on a physical drone.</p>
   <div class="split">
     <div>
       <h3>Motivation</h3>
-      <p>Warehouses have a large amount of vertical space that is difficult to access with ground robots alone. A drone that can interpret instructions such as flying through a particular opening or moving towards an identified object could make use of that space without requiring each route to be programmed manually. The challenge is that recognizing a destination is not enough. The drone must generate a route it can actually fly.</p>
-      <p>We represented this problem at a smaller scale using an indoor course. PVC gates stood in for storage racks, while shelves and pallets represented storage infrastructure. The home location represented charging, and the corgi and dinosaur represented transfer locations. For example, “Fly through the right opening of gate 2, then look at the dinosaur” requires choosing and clearing the correct opening with the whole aircraft, then acquiring the target. The course was designed to test navigation, not warehouse throughput or inventory handling.</p>
+      <p>Warehouses contain vertical space that ground robots cannot easily access. A drone could navigate between storage and transfer locations without requiring every route to be programmed manually. Recognizing a destination, however, does not guarantee the drone can reach it.</p>
+      <p>For example, a mapped warehouse could use such navigation for inspection. Our indoor course represented storage racks with PVC gates, charging with a home location and transfer stations with a corgi and dinosaur. A command such as “Fly through the right opening of gate 2, then look at the dinosaur” requires clearing the correct opening with the entire aircraft and then acquiring the target.</p>
+      <p>We focus on navigation within a known environment, not autonomous warehouse deployment or inventory handling.</p>
     </div>
-    <figure class="figure compact"><img src="assets/figures/launch-map.png" alt="Metric plan of the indoor simulation course with gate locations, launch positions and landmarks." loading="lazy"><figcaption>Blue-mat launch positions in the photo-based simulation layout (standard and offset starts), with gate footprints and landmarks. Metric planning view, not a physical photograph.</figcaption></figure>
+    <figure class="figure compact"><img src="assets/figures/launch-map.png" alt="Simulation course map with gate footprints, landmarks and blue-mat launch positions." loading="lazy"><figcaption>Photo-based simulation layout showing original and blue-mat launch positions. Metric map, not a photograph.</figcaption></figure>
   </div>
-  <h3>What we set out to establish</h3>
-  <div class="three-grid">
-    <article class="mini-card"><h4>Represent the environment</h4><p>Reconstruct the appearance of the flight space, establish a metric layout, and encode semantic landmarks and passages.</p></article>
-    <article class="mini-card"><h4>Generate executable motion</h4><p>Model the drone and evaluate whether generated waypoints can be followed subject to its dynamics and the course geometry.</p></article>
-    <article class="mini-card"><h4>Evaluate navigation</h4><p>Compare a fine-tuned waypoint model with a general-purpose multimodal planner in matched simulation trials, and demonstrate the physical system.</p></article>
-  </div>
-  <div class="note"><strong>Scope.</strong> We report simulated navigation experiments and physical demonstrations separately. The work does not establish autonomous warehouse deployment or generalization to arbitrary environments.</div>
-  <p class="source-line">Sources: <a href="#src-slides">final presentation, slides 1–4</a>; <a href="#src-dossier">project dossier</a>.</p>
+  <p class="source-line">Sources: <a href="#src-slides">slides 1–4</a>; <a href="#src-dossier">project dossier</a>.</p>
 </section>

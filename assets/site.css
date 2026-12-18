@@ -1093,3 +1093,48 @@ footer a {
   margin-top:3px;
 }
 
+/* Supplementary technical evidence stays collapsed until requested. */
+.technical-detail {
+  margin:1rem 0;
+  border:1px solid var(--line);
+  border-radius:7px;
+  background:var(--wash);
+}
+
+.technical-detail summary {
+  padding:.75rem 1rem;
+  cursor:pointer;
+  font-size:.89rem;
+  font-weight:650;
+  color:var(--teal);
+}
+
+.technical-detail summary:hover {
+  color:var(--dark);
+}
+
+.technical-detail summary:focus-visible {
+  outline:3px solid #16a89a;
+  outline-offset:3px;
+  border-radius:5px;
+}
+
+.technical-detail[open] summary {
+  border-bottom:1px solid var(--line);
+}
+
+.technical-detail .detail-content {
+  padding:.85rem 1rem;
+  font-size:.91rem;
+}
+
+.technical-detail .detail-content > :last-child {
+  margin-bottom:0;
+}
+
+.subsection > .pending-text,
+.report-section > .pending-text {
+  color:var(--amber);
+  font-size:.86rem;
+  margin:.7rem 0;
+}

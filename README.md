@@ -21,6 +21,6 @@ python3 scripts/build.py
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000. Edit the source fragments, not the generated index. Commit the generated index after editing. GitHub Pages serves the root of the main branch; enable Pages under repository Settings → Pages → Deploy from a branch → main / (root).
+Open http://localhost:8000. Edit the source fragments, not the generated index. Commit the generated index after editing. Supplemental analysis lives in native <details> blocks within the relevant sections; keep the default narrative concise. GitHub Pages serves the root of the main branch; enable Pages under repository Settings → Pages → Deploy from a branch → main / (root).
 
 The report separates calibrated simulated dynamics, closed-loop experiments and the physical demonstration. Claims requiring further evidence are labeled directly in the report. Source assets and code that remain private are not redistributed in this repository.

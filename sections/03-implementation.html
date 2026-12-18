@@ -1,107 +1,122 @@
 <section id="implementation" class="report-section" aria-labelledby="implementation-title">
   <div class="section-top"><span class="section-index">03 / IMPLEMENTATION</span><h2 id="implementation-title">From a reconstructed scene to a flying drone</h2></div>
-  <p class="lead">The implementation consisted of a simulation and data pipeline, waypoint-based navigation experiments, and a separate physical demonstration. We use the following course concepts to explain the engineering decisions in each part.</p>
-  <div class="topic-map">
+  <div class="topic-map" aria-label="Connections to EECS 206A lectures">
     <a href="#geometry"><span>Lecture 5A, 6A/B</span><strong>Camera models and 3D reconstruction</strong></a>
-    <a href="#frames"><span>Lectures 0B–2B</span><strong>Rigid transformations and frames</strong></a>
-    <a href="#dynamics"><span>Lecture 10B</span><strong>Dynamics, system modeling and response</strong></a>
+    <a href="#frames"><span>Lectures 0B–2B</span><strong>Rigid transformations</strong></a>
+    <a href="#dynamics"><span>Lecture 10B</span><strong>Dynamics and system modeling</strong></a>
     <a href="#planning"><span>Lecture 10A</span><strong>Configuration space and trajectory planning</strong></a>
     <a href="#feedback"><span>Lecture 10B</span><strong>Feedback control</strong></a>
   </div>
-  <p class="caption">Course mapping refers to the supplied lecture material and textbook, not to five separate independent hardware experiments.</p>
   <article class="subsection" id="geometry">
-    <span class="eyebrow">01 · Perception and geometric modeling</span><h3>Reconstructing the flight space</h3>
+    <h3>Reconstructing the flight space</h3>
     <div class="split">
       <div>
-        <p>To build a representative simulation, we reconstructed the visual environment using 3D Gaussian splatting. This gave the simulated cameras a view of the room and objects without manually modeling every visual detail. We used a metric placement plan and separate physical gate geometry to represent the space the drone could pass through. Gaussian splats are a visual representation, not the dynamics or collision model.</p>
-        <p>The process relates directly to the course's camera geometry material. In the ideal pinhole model, a world point projects into an image by transforming it into the camera frame and applying the intrinsics.</p>
-        <div class="equation" role="math" aria-label="homogeneous image coordinate is proportional to camera intrinsic matrix times rotation and translation times world point">λ p̃ = K [R<sub>CW</sub> | t<sub>CW</sub>] P̃<sub>W</sub></div>
-        <p>Correspondences between views constrain the camera poses and scene structure. The reconstruction and alignment process uses these relationships to place the visual scene in a consistent world frame. Metric geometry is necessary because image observations alone do not determine absolute scale.</p>
+        <p>We used 3D Gaussian splatting to reconstruct the appearance of the environment and separate metric geometry to define gates and collisions. Image correspondences constrain camera poses and scene structure through the projection model from class:</p>
+        <div class="equation" role="math" aria-label="Homogeneous image point is proportional to intrinsic matrix times extrinsic transformation times world point">λ p̃ = K [R<sub>CW</sub> | t<sub>CW</sub>] P̃<sub>W</sub></div>
+        <p>We placed the visual scene in a consistent metric frame and adjusted gate and landmark locations to fit the simulated course. The splats provide visual observations; the metric geometry determines physical clearance.</p>
       </div>
-      <figure class="figure"><img src="assets/figures/placement-plan.png" alt="Project placement plan comparing estimated and adopted metric portal locations." loading="lazy"><figcaption>Left: photo-based gate and landmark estimates. Right: adopted feasible simulation layout. The layout is a representative course, not an exact measurement of every physical gate.</figcaption></figure>
+      <figure class="figure"><img src="assets/figures/placement-plan.png" alt="Photo-based gate and landmark estimates compared with the adopted simulation layout." loading="lazy"><figcaption>Photo-based estimates (left) and feasible simulation layout (right).</figcaption></figure>
     </div>
-    <p>Project records describe SuperPoint and LightGlue correspondences and three image alignments with 135, 180 and 349 inlier matches, and median reprojection errors of approximately 1.7–1.9 pixels at a 1,000-pixel image width. The reported perimeter-fit RMS residual was 0.253 m. The four-object arrangement (both gates and both landmarks) was moved inward by about 0.99–1.36 m for feasibility. These numbers describe different stages of the alignment; pixel error is not a direct measurement of physical localization error.</p>
-    <p>To manage visual complexity, the composite scene was also reduced from 2,171,367 to 1,093,001 Gaussian primitives, including the object splats. This is a reduction in representation size; it is not a measured rendering speedup.</p>
-    <div class="note pending"><strong>Needs confirmation: reconstruction evidence.</strong> Add an approved real photograph and a matched simulation camera view, the capture/reconstruction settings, and any measured metric-scale or camera calibration error. A visually plausible scene is not by itself proof of geometric accuracy.</div>
+    <details class="technical-detail">
+      <summary>Reconstruction and alignment evidence</summary>
+      <div class="detail-content">
+        <p>Three photo alignments using SuperPoint and LightGlue had 135, 180 and 349 inliers and median reprojection errors of 1.7–1.9 pixels at 1,000-pixel width. Perimeter-fit RMS residual was 0.253 m; the gate and landmark arrangement shifted inward by 0.99–1.36 m. The final layout is representative, not an exact metric replica.</p>
+        <p>Gaussian primitives were reduced from 2,171,367 to 1,093,001. Neither reprojection error nor primitive count directly establishes real-world localization accuracy or rendering speed.</p>
+      </div>
+    </details>
+    <p class="pending-text"><strong>Needs confirmation:</strong> matched real/sim images and reconstruction calibration details.</p>
+    <p class="source-line">Source: <a href="#src-dossier">project dossier</a>.</p>
   </article>
   <article class="subsection" id="frames">
-    <span class="eyebrow">02 · Rigid-body geometry</span><h3>A common representation for language, camera and motion</h3>
-    <p>A drone might be asked to fly towards an object that is not currently in the camera's field of view. We therefore supplied a known scene graph of objects and passages in addition to the RGB image, vehicle state and instruction. The scene graph provides a spatial reference for language and does not require the model to have every landmark in view. It is a known map, not a demonstrated online mapping algorithm.</p>
+    <h3>Scene graphs and coordinate frames</h3>
+    <p>A known scene graph lets the planner reference landmarks outside its camera view. We supplied it alongside the RGB image, pose and instruction. Applying rigid transformations allows the camera and drone targets to share a world frame:</p>
     <div class="two-grid">
-      <div class="mini-card"><h4>Camera pose</h4><div class="equation" role="math">g<sub>WC</sub> = g<sub>WB</sub> g<sub>BC</sub></div><p>The camera pose in the world is the body pose composed with the configured body-to-camera transform. This relationship is used to reason about the different coordinate frames.</p></div>
-      <div class="mini-card"><h4>Heading-relative waypoint</h4><div class="equation" role="math">p<sub>W,i</sub> = p<sub>W,0</sub> + R<sub>z</sub>(ψ<sub>0</sub>) Δp<sub>h,i</sub></div><p>Targets are offsets relative to the initial position and heading, with vertical remaining aligned with world up. Yaw is relative to the same starting heading.</p></div>
+      <div class="mini-card"><h4>Camera pose</h4><div class="equation" role="math">g<sub>WC</sub> = g<sub>WB</sub> g<sub>BC</sub></div><p>Compose the full vehicle pose with the configured camera transform.</p></div>
+      <div class="mini-card"><h4>Heading-relative target</h4><div class="equation" role="math">p<sub>W,i</sub> = p<sub>W,0</sub> + R<sub>z</sub>(ψ<sub>0</sub>) Δp<sub>h,i</sub></div><p>Rotate a waypoint offset by the starting yaw; vertical remains world-aligned.</p></div>
     </div>
-    <p>The simulator observation contains global position and orientation (XYZ and WXYZ quaternion) at exposure, representing motion-capture pose. The camera uses full attitude, while the waypoint frame uses yaw only.</p><p>Each supervised label contains three cumulative targets at 0.5, 1.0 and 1.5 seconds. Each row has four components: forward, left, up in meters, and wrapped relative yaw in radians. They are not successive increments. Labels apply the inverse heading rotation: Δp<sub>h,i</sub> = R<sub>z</sub>(−ψ<sub>0</sub>)(p<sub>W,i</sub> − p<sub>W,0</sub>). Using the same heading-relative convention for labels and inference keeps the meaning of a motion target consistent when the drone starts at a different position or heading.</p>
-    <div class="label-format" aria-label="Example waypoint representation without numerical data">
-      <span>Time</span><span>Forward (m)</span><span>Lateral (m)</span><span>Vertical (m)</span><span>Yaw (rad)</span>
-      <span>0.5 s</span><span>Δx₁</span><span>Δy₁</span><span>Δz₁</span><span>Δψ₁</span>
-      <span>1.0 s</span><span>Δx₂</span><span>Δy₂</span><span>Δz₂</span><span>Δψ₂</span>
-      <span>1.5 s</span><span>Δx₃</span><span>Δy₃</span><span>Δz₃</span><span>Δψ₃</span>
-    </div>
-    <p class="caption">Schematic of the waypoint label format; symbols are illustrative, not a logged prediction.</p>
-    <p class="source-line">Sources: <a href="#src-training">waypoint training and labels</a>; <a href="#src-sim">geometry and simulation</a>.</p>
+    <p>Each label contains cumulative forward, left, up and wrapped relative yaw targets at 0.5, 1.0 and 1.5 seconds, not successive increments. We compute labels using the inverse heading rotation:</p>
+    <div class="equation" role="math">Δp<sub>h,i</sub> = R<sub>z</sub>(−ψ<sub>0</sub>)(p<sub>W,i</sub> − p<sub>W,0</sub>)</div>
+    <p>This makes the action representation consistent between training and inference when the starting pose changes.</p>
+    <p class="source-line">Sources: <a href="#src-training">waypoint labels</a>; <a href="#src-sim">simulation</a>.</p>
   </article>
   <article class="subsection" id="dynamics">
-    <span class="eyebrow">03 · System dynamics and modeling</span><h3>Building a simulator that can reject unrealistic flight</h3>
-    <p>The next problem was how to make the generated motion representative of a real drone's behavior. A sequence of positions can satisfy geometric constraints and still demand accelerations or rapid motor changes that the aircraft cannot achieve. We used a physics-based simulator with a calibrated vehicle configuration from the upstream AI-GP system, rather than treating the drone as a point that could move instantaneously.</p>
+    <h3>Modeling vehicle dynamics</h3>
+    <p>A geometrically valid path can demand forces or accelerations the aircraft cannot achieve. We incorporated an upstream calibrated Archer B2 vehicle model into a physics-based simulation using the AI-GP control infrastructure. The rigid-body equations relate input thrust and torque to motion, and the actuator model captures finite motor response:</p>
     <div class="two-grid">
       <div class="mini-card">
-        <h4>Rigid-body model</h4>
+        <h4>Rigid-body dynamics</h4>
         <div class="equation" role="math">m v̇ = m g<sub>W</sub> + R f<sub>B</sub> + f<sub>other</sub></div>
         <div class="equation" role="math">J ω̇ + ω × (J ω) = τ</div>
-        <p>Thrust acts through the body orientation, while the inertia tensor and torques determine rotational response. The numeric plant also includes horizontal world-frame damping, f<sub>drag</sub> = −m diag(0.30, 0.30, 0) v<sub>W</sub>. These equations show why position, velocity, attitude and angular velocity matter when planning motion.</p>
+        <p>Orientation maps thrust into the world; mass and inertia determine translational and rotational acceleration.</p>
       </div>
       <div class="mini-card">
         <h4>Actuator response</h4>
         <div class="equation" role="math">Ṫ = (T<sub>cmd</sub> − T) / τ<sub>m</sub></div>
-        <p>The numeric plant applies a first-order force lag, with different rise and fall time constants. It uses an approximate affine PWM-to-thrust mapping, not a fully identified command-to-RPM model. With motor state included, the system can be written in state-space form as ẋ = f(x,u). The command does not become thrust instantaneously.</p>
-        <p class="caption">Equations explain the class connection; they are not a claim that this simplified equation is the complete simulator implementation.</p>
+        <p>First-order thrust lag approximates the delay between command and delivered force. Together, the states and inputs describe a nonlinear system ẋ = f(x,u).</p>
       </div>
     </div>
-    <h4>Parameters used to ground the simulation</h4>
-    <div class="table-scroll"><table><thead><tr><th>Parameter</th><th>Upstream physical calibration</th><th>Role in the model</th></tr></thead><tbody>
-      <tr><td>Mass</td><td>1.625 kg</td><td>Translational inertia and required hover force</td></tr>
-      <tr><td>Principal inertia</td><td>0.00829, 0.00966, 0.01793 kg·m²</td><td>Rotational response</td></tr>
-      <tr><td>Rotor arm offsets</td><td>0.1413, 0.1095 m</td><td>Thrust-to-torque geometry</td></tr>
-      <tr><td>Motor response time constants</td><td>6 ms rising, 11 ms falling</td><td>Actuator lag</td></tr>
-      <tr><td>Horizontal drag coefficient</td><td>0.30 s⁻¹</td><td>Velocity-dependent horizontal damping</td></tr>
-      <tr><td>Roll / pitch torque scale</td><td>0.54 / 0.41</td><td>Delivered hard-step roll/pitch authority factors</td></tr>
+    <div class="table-scroll"><table><thead><tr><th>Parameter</th><th>Upstream physical calibration</th></tr></thead><tbody>
+      <tr><td>Mass</td><td>1.625 kg</td></tr>
+      <tr><td>Principal inertia</td><td>0.00829, 0.00966, 0.01793 kg·m²</td></tr>
+      <tr><td>Rotor arm offsets</td><td>0.1413, 0.1095 m</td></tr>
+      <tr><td>Motor time constants</td><td>6 ms rising, 11 ms falling</td></tr>
+      <tr><td>Horizontal drag coefficient</td><td>0.30 s⁻¹</td></tr>
+      <tr><td>Roll / pitch torque scale</td><td>0.54 / 0.41</td></tr>
     </tbody></table></div>
-    <p class="caption">Source: upstream Archer B2 vehicle configuration, calibration supplied by Alex. The planner's reduced/scaled simulation parameters are distinct from the physical calibration values. These are not measurements made on the final demonstration drone by our team.</p>
-    <p>For example, at level hover the ideal thrust balances the weight, giving 1.625 × 9.81 ≈ 15.94 N total thrust, or roughly 3.99 N per rotor if distributed equally. This is an illustrative equilibrium calculation, not a measured thrust test.</p>
-    <p>Isaac Sim 5.1 and Isaac Lab 2.3.1 supplied the simulation environment. The project used an upstream geometric controller and a clocked Betaflight 4.4.3 software-in-the-loop (SITL) system. The documented matched navigation evaluations use a 50 Hz reference controller, a 400 Hz plant step and an 8 kHz firmware clock. Data collection used a separate timing configuration with 480 Hz physics, 120 Hz state logging and 15 Hz RGB, with supervised anchor samples at 3 Hz. These rates correspond to different stages of the project.</p>
-    <div class="note pending"><strong>Needs confirmation: dynamics validation.</strong> The calibration and tracking qualification establish a physically motivated simulation, not a verified quantitative sim-to-real dynamics match. We need the measured flight response plots, system identification procedure (if performed by the team), and predicted versus observed position/attitude errors before claiming that the simulator accurately predicts the real demo aircraft's dynamics.</div>
+    <p class="caption">Calibration supplied by Alex for the upstream Archer B2 model, not measurements of our final demo drone. The reduced planner's scaled parameters differ.</p>
+    <p>Isaac Sim and Isaac Lab supplied the virtual environment. An upstream geometric controller and clocked Betaflight SITL tracked timed references. This allowed us to predict and check simulated motion under the controller and reject trajectories before rendering training images.</p>
+    <details class="technical-detail">
+      <summary>Plant approximations and simulation timing</summary>
+      <div class="detail-content">
+        <p>The numeric plant has world-frame horizontal damping f<sub>drag</sub> = −m diag(0.30, 0.30, 0) v<sub>W</sub>, asymmetric motor time constants and an approximate affine PWM-to-thrust map. The equations above summarize rather than reproduce the full simulator.</p>
+        <p>Isaac Sim 5.1, Isaac Lab 2.3.1 and Betaflight 4.4.3 were used. Matched trials: reference controller 50 Hz, plant 400 Hz, firmware clock 8 kHz. Collection: physics 480 Hz, state 120 Hz, RGB 15 Hz, supervised anchors 3 Hz.</p>
+      </div>
+    </details>
+    <div class="note pending"><strong>Needs confirmation:</strong> measured real-vehicle responses against simulated predictions. The calibration and qualification establish a physically motivated simulation, not quantitative sim-to-real validation.</div>
+    <p class="source-line">Source: <a href="#src-sim">vehicle configuration and simulation</a>.</p>
   </article>
   <article class="subsection" id="planning">
-    <span class="eyebrow">04 · Motion planning</span><h3>From paths to feasible trajectories</h3>
-    <p>The class distinguishes a path in configuration space from a trajectory with timing. We initially considered kinematic paths through the gates. An audit of 1,000 such paths found that none qualified unchanged: 598 had clearance issues and 402 exceeded motion constraints. This helped motivate a controller-executed generation pipeline rather than treating geometric passage through each gate as sufficient.</p>
-    <div class="pipeline short" aria-label="Simulation data generation steps"><div><strong>Propose</strong><span>Generate route and target sequence</span></div><div><strong>Execute</strong><span>Track in the simulated plant</span></div><div><strong>Qualify</strong><span>Check clearance, motion and robustness</span></div><div><strong>Render</strong><span>Collect RGB, state and supervised labels</span></div></div>
-    <p>We analyzed 24 selected human-flown simulator flights, with a median gate-crossing speed of 0.444 m/s, to inform a revised continuous-flight generator. It carries position, velocity and acceleration across collection knots, preserves intentional dwells and reduces unnecessary stops. This collection generator is distinct from the online waypoint executor. Checks on the generated flight included a nominal case and documented perturbation conditions, including +4% mass with a starting offset and −5% roll/pitch torque authority with a starting offset. We separated this numerical qualification from visual rendering so that rejected flights did not also need expensive image generation.</p>
+    <h3>Generating feasible trajectories</h3>
+    <p>None of the initial 1,000 kinematic paths qualified unchanged: 598 had clearance issues and 402 exceeded motion constraints. We therefore executed candidates through the simulated controller, then checked feasibility before rendering.</p>
+    <div class="pipeline short" aria-label="Synthetic dataset generation"><div><strong>Propose</strong><span>Route and targets</span></div><div><strong>Execute</strong><span>Simulated tracking</span></div><div><strong>Qualify</strong><span>Clearance and dynamics</span></div><div><strong>Render</strong><span>RGB, pose and labels</span></div></div>
+    <p>Analysis of 24 human-flown simulator trajectories informed a continuous generator that carries position, velocity and acceleration across collection knots instead of unnecessarily stopping at intermediate targets. Qualification included nominal flights and mass/authority perturbations with start offsets.</p>
     <div class="two-grid">
-      <div class="mini-card"><h4>Configuration-space clearance</h4><p>The initial audit used a larger 0.417 m conservative radius including allowances. For the online checker, using a conservative sphere of radius 0.337 m derived from the vehicle envelope, a 1.169 m square opening has an ideal center-path half-width margin of 1.169 / 2 − 0.337 ≈ 0.248 m. The actual validation checks traversal of the passage and clearance, not simply whether the center intersects a gate plane.</p></div>
-      <div class="mini-card"><h4>Timed reference</h4><p>The waypoint executor uses PCHIP and cubic Hermite interpolation to form a continuous-velocity reference. Documented limits include 1.25 m/s velocity, 4 m/s² acceleration and 1.5 rad/s yaw rate. Continuity of velocity does not imply acceleration continuity or stability.</p></div>
+      <div class="mini-card"><h4>Configuration space</h4><p>With a conservative vehicle radius of 0.337 m, a 1.169 m opening leaves an ideal center-path half-width margin of 0.248 m. Validation checks passage traversal and clearance, not just plane intersection.</p></div>
+      <div class="mini-card"><h4>Trajectory planning</h4><p>The separate online executor uses PCHIP and cubic Hermite interpolation for continuous-velocity references, checked against 1.25 m/s velocity, 4 m/s² acceleration and 1.5 rad/s yaw rate. Acceleration can jump at interpolation knots.</p></div>
     </div>
-    <figure class="figure wide-figure"><img src="assets/figures/flight-controls.png" alt="Project plot comparing pilot control inputs by flight phase and gate crossing speeds against initial synthetic flights." loading="lazy"><figcaption>Left: 90th-percentile absolute stick deflection by flight phase. Right: pilot and initial synthetic gate-plane passage speeds. Human-flown simulator trajectories informed generation behavior; the plot is not a physical-drone PID response or proof of a dynamics match.</figcaption></figure>
-    <p class="source-line">Sources: <a href="#src-dossier">project dossier and continuous-release evidence</a>; <a href="#src-execution">waypoint execution</a>.</p>
+    <details class="technical-detail">
+      <summary>Pilot analysis and qualification settings</summary>
+      <div class="detail-content">
+        <p>Median pilot gate-crossing speed was 0.444 m/s. Robustness conditions included +4% mass with starting offset and −5% roll/pitch authority with starting offset. The initial kinematic audit used a larger 0.417 m radius including allowances.</p>
+        <figure class="figure wide-figure"><img src="assets/figures/flight-controls.png" alt="Pilot stick inputs and gate crossing speeds compared with synthetic flights." loading="lazy"><figcaption>Simulator pilot analysis: phase-specific stick deflections and gate-plane passage speed, not physical PID response.</figcaption></figure>
+      </div>
+    </details>
+    <p class="source-line">Sources: <a href="#src-dossier">continuous-generation evidence</a>; <a href="#src-execution">waypoint execution</a>.</p>
   </article>
   <article class="subsection" id="data">
-    <span class="eyebrow">05 · Data and learning</span><h3>Turning flight into training examples</h3>
-    <p>Our data is different from a conventional image and text dataset because a target waypoint is meaningful only in the context of the drone's state and subsequent motion. We collected state and images at known simulation times and computed the future heading-relative targets from the executed flight. The human-flown simulator data informed the generation process, and the synthetic trajectories expanded the amount of supervised data.</p>
+    <h3>Learning to predict waypoints</h3>
+    <p>At each sampled image exposure, we recorded simulated vehicle pose and used its subsequent motion to compute three future heading-relative targets. Human-flown simulator data informed synthetic generation; controller-executed flights provided the training windows.</p>
     <div class="stats-grid">
-      <div><strong>24</strong><span>Human-flown simulator trajectories</span></div><div><strong>1,256</strong><span>Synthetic trajectories across documented releases</span></div><div><strong>150,738</strong><span>Training windows across two releases</span></div><div><strong>1.5 s</strong><span>Prediction horizon</span></div>
+      <div><strong>24</strong><span>Human simulator flights</span></div><div><strong>1,256</strong><span>Synthetic flights across two releases</span></div><div><strong>150,738</strong><span>Training windows across two releases</span></div><div><strong>1.5 s</strong><span>Prediction horizon</span></div>
     </div>
-    <div class="table-scroll"><table><thead><tr><th>Documented release</th><th>Flights</th><th>All windows</th><th>Training windows</th></tr></thead><tbody><tr><td>Controller-executed</td><td>1,000</td><td>159,154</td><td>127,206</td></tr><tr><td>Continuous generation</td><td>256</td><td>30,932</td><td>23,532</td></tr><tr class="total-row"><td>Total</td><td>1,256</td><td>190,086</td><td>150,738</td></tr></tbody></table></div>
-    <p>The scene-conditioned OpenVLA-Mini fork takes a 224 × 224 RGB image through DINO/SigLIP encoders, and graph and pose information as text. It predicts 12 action tokens, decoded into three rows of four floating point waypoint components using training-only per-component normalization. The original release uses draft language labels, which still require human review. The training-window total matches the presentation. It represents aggregate training windows across two releases, not necessarily examples consumed by one model checkpoint. The final presentation reports approximately 15 hours of fine-tuning; checkpoint-specific training data, split lineage and the exact training run need confirmation. The documented DroneVLN continuation used a 192-flight training split.</p>
-    <div class="note pending"><strong>Needs confirmation: training provenance.</strong> Identify the exact checkpoint or run ID used for the presentation's benchmarks, its parent checkpoint, which data releases it used, and any hyperparameters and hardware necessary to reproduce it.</div>
+    <p>Our OpenVLA-Mini-based model takes 224 × 224 RGB and text containing graph, pose and instruction information. It predicts 12 action tokens, decoded into three four-component waypoints.</p>
+    <details class="technical-detail">
+      <summary>Dataset releases and model details</summary>
+      <div class="detail-content">
+        <div class="table-scroll"><table><thead><tr><th>Release</th><th>Flights</th><th>All windows</th><th>Training windows</th></tr></thead><tbody><tr><td>Controller-executed</td><td>1,000</td><td>159,154</td><td>127,206</td></tr><tr><td>Continuous generation</td><td>256</td><td>30,932</td><td>23,532</td></tr><tr class="total-row"><td>Total</td><td>1,256</td><td>190,086</td><td>150,738</td></tr></tbody></table></div>
+        <p>RGB feeds DINO/SigLIP encoders; action normalization uses training-only component statistics. The original release contains draft language labels. The presentation reports about 15 hours of fine-tuning. The documented continuation used a 192-flight training split; aggregate release-window counts do not establish the data consumed by one checkpoint.</p>
+      </div>
+    </details>
+    <p class="pending-text"><strong>Needs confirmation:</strong> the presentation checkpoint, training release and split lineage.</p>
+    <p class="source-line">Source: <a href="#src-training">training and label documentation</a>.</p>
   </article>
   <article class="subsection" id="feedback">
-    <span class="eyebrow">06 · Feedback control and real implementation</span><h3>Closing the loop on the physical drone</h3>
-    <p>In simulation, a lower-level controller follows the waypoint-derived reference while the model proposes the next targets. The team confirms that GPT-6.2 Astra acted as the high-level planner and a PID controller tracked targets on the physical drone; the presentation documents the distinct real-world feedback system. Motion capture provided state information, and the drone hovered during inference.</p>
-    <div class="pipeline short" aria-label="High-level physical system as presented"><div><strong>Observe</strong><span>Motion capture and scene observations</span></div><div><strong>Plan</strong><span>GPT-6.2 Astra</span></div><div><strong>Track</strong><span>PID feedback</span></div><div><strong>Repeat</strong><span>Hover during inference, then move</span></div></div>
-    <p>PID control relates to the feedback material from class. Given a reference r(t) and measured output y(t), the error e(t) = r(t) − y(t) is used to calculate a control action.</p>
-    <div class="equation" role="math">u(t) = K<sub>P</sub> e(t) + K<sub>I</sub> ∫ e(t) dt + K<sub>D</sub> ė(t)</div>
-    <p>This is the general PID law, not an assertion of the exact axes, implementation, discrete-time form or numerical gains used by the physical drone. The real controller and planner were reported by the team; the simulation code cannot establish the details of the physical implementation.</p>
-    <div class="note pending"><strong>Needs confirmation: physical integration.</strong> Add the exact drone and flight controller, sensor/camera and motion capture configuration, command interface, PID loop structure and gains, update rate, wiring/system diagram, actual high-level prompt and waypoint handling, and safety/fallback behavior. Include a photo and hardware parts list. These are required to make the real implementation reproducible.</div>
-    <p class="source-line">Sources: <a href="#src-slides">final presentation, physical demonstration slides 17–24</a>; team confirmation of PID and GPT-6.2 Astra.</p>
+    <h3>Feedback control on the physical drone</h3>
+    <p>The physical demonstration used motion capture for state feedback, GPT-6.2 Astra as the high-level planner and PID control to track its targets. The drone hovered during inference before executing the next motion.</p>
+    <div class="pipeline short" aria-label="Physical demonstration architecture"><div><strong>Observe</strong><span>Motion capture and scene</span></div><div><strong>Plan</strong><span>GPT-6.2 Astra</span></div><div><strong>Track</strong><span>PID feedback</span></div><div><strong>Repeat</strong><span>Hover, infer, move</span></div></div>
+    <div class="equation" role="math">e(t) = r(t) − y(t), &nbsp; u(t) = K<sub>P</sub>e(t) + K<sub>I</sub>∫e(t)dt + K<sub>D</sub>ė(t)</div>
+    <p>The general PID law shows how tracking errors generate corrective commands. The actual axes, gains and discrete implementation remain to be documented; the simulated controller was different.</p>
+    <div class="note pending"><strong>Needs confirmation:</strong> hardware parts, controller configuration, interfaces, gains, rates and physical integration diagram. <a href="#materials">See open items.</a></div>
+    <p class="source-line">Source: <a href="#src-slides">slides 17–24</a>; PID and Astra confirmed by the team.</p>
   </article>
 </section>

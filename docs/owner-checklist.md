@@ -5,7 +5,7 @@ This checklist tracks claims and report artifacts that still need project-owner 
 ## Highest priority for course submission
 
 - [ ] Supply at least one publicly viewable, approved physical demonstration video, plus photographs of the vehicle and test setup. Presently the deck is linked, not embedded. If applicable, include a failure demo and intervention description.
-- [ ] Identify the exact physical airframe, components, motion capture setup, electrical/wiring diagram, input/output interfaces, PID axes/loop rates/gains, waypoint format and planner integration. Supply BOM, CAD/datasheets and physical implementation code or pseudocode if available.
+- [ ] Identify the exact physical airframe, components, motion capture setup, electrical/wiring diagram, input/output interfaces, PID axes/loop rates/gains, waypoint format and planner integration. Supply BOM, CAD/datasheets, robot descriptions, launch files, and physical implementation code or pseudocode if available.
 - [ ] Resolve slide 16 benchmark lineage: presented Scene 1 5/9 vs 6/9 and Scene 2 2/22 vs 20/22. Identify checkpoint IDs, rollout definitions, trial IDs and scorer. Repository-confirmed cohorts remain separately reported.
 - [ ] Provide Timothy Park and Surya Suresh's approved short bios, responsibilities and contribution split. Confirm what was done prior to the course, what was performed during the final project and acknowledgments.
 - [ ] Confirm original design targets, physical success criteria and robustness, durability, cost and efficiency requirements. Report whether they were met and specific integration issues.

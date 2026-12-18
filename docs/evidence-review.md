@@ -11,3 +11,7 @@ All report sections were independently reviewed against the technical dossier, r
 - Additional materials: private source links and access boundaries; shareable artifacts and permissions pending.
 
 See [owner checklist](owner-checklist.md) for the actionable gaps.
+
+## Concision revision
+
+Each of the seven shortened sections was independently re-reviewed against its prior version and the relevant presentation, technical dossier, and course material. The revisions incorporated reviewer corrections to figure context, task success criteria, sample timing, action-limit semantics, release aggregation, matched cohort interpretation, design outcomes, and attribution. Reconstruction diagnostics, plant and clock details, pilot analysis, dataset lineage, evaluation protocols and supplemental source links are expandable in the report. All unresolved evidence and submission requirements remain in the owner checklist.
