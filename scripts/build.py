@@ -2,6 +2,8 @@
 """Compose the report from independently reviewable section fragments."""
 from pathlib import Path
 from html.parser import HTMLParser
+from hashlib import sha256
+from urllib.parse import urlsplit
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +24,8 @@ for filename, anchor, _ in SECTIONS:
         raise ValueError(f"Missing section anchor: {filename}")
     fragments.append(fragment.strip())
 report = "\n".join(fragments)
+def versioned(asset):
+    return f"{asset}?v={sha256((ROOT / asset).read_bytes()).hexdigest()[:12]}"
 html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -30,8 +34,8 @@ html = f"""<!doctype html>
   <meta name="description" content="SceneVLA: scene-graph-grounded language navigation for drones. UC Berkeley EECS 206A final project report.">
   <meta name="theme-color" content="#122e39">
   <title>SceneVLA | EECS 206A</title>
-  <link rel="stylesheet" href="assets/site.css">
-  <script src="assets/site.js" defer></script>
+  <link rel="stylesheet" href="{versioned('assets/site.css')}">
+  <script src="{versioned('assets/site.js')}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#introduction">Skip to report</a>
@@ -95,6 +99,6 @@ class Validate(HTMLParser):
 v = Validate()
 v.feed(html)
 assert not (missing := set(v.anchors) - v.ids), f"Missing anchors: {missing}"
-assert not (missing := [a for a in v.assets if not (ROOT / a).is_file()]), f"Missing files: {missing}"
+assert not (missing := [a for a in v.assets if not (ROOT / urlsplit(a).path).is_file()]), f"Missing files: {missing}"
 (ROOT / "index.html").write_text(html)
 print(f"Built index.html ({len(fragments)} sections, {len(v.ids)} anchor IDs), all local links and assets verified.")
