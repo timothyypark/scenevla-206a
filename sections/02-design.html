@@ -1,0 +1,24 @@
+<section id="design" class="report-section" aria-labelledby="design-title">
+  <div class="section-top"><span class="section-index">02 / DESIGN</span><h2 id="design-title">Why we built the system this way</h2></div>
+  <p class="lead">We divided the problem into representing the environment, planning at the waypoint level, and controlling the drone. This let us help distinguish planner failures from tracking failures, and let us generate training data without requiring thousands of physical flights.</p>
+  <div class="pipeline" aria-label="Conceptual system architecture">
+    <div><strong>Task + observations</strong><span>Language, RGB, vehicle state, known scene graph</span></div><div><strong>Waypoint planner</strong><span>Predict a short sequence of pose targets</span></div><div><strong>Trajectory + control</strong><span>Feasibility checks and low-level tracking</span></div><div><strong>Drone + feedback</strong><span>Execute motion and observe the next state</span></div>
+  </div>
+  <p class="caption">Conceptual architecture for the simulated waypoint interface. The physical-drone demonstration used a separate GPT-6.2 Astra planner and PID controller; the complete simulator stack was not shown to have been deployed unchanged.</p>
+  <h3>Design criteria and tradeoffs</h3>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Criterion</th><th>Design decision</th><th>Tradeoff / evidence</th></tr></thead>
+    <tbody>
+      <tr><td>Representative sensing and geometry</td><td>Gaussian splatting for appearance; independent metric geometry and collision proxies for physical interaction.</td><td>Visual fidelity alone does not establish accurate collision geometry or flight dynamics.</td></tr>
+      <tr><td>Physically executable motion</td><td>Generate trajectories under a calibrated vehicle model and qualify them using closed-loop simulation before rendering.</td><td>Adds controller simulation and feasibility checks, but helps avoid retaining trajectories that cannot be tracked.</td></tr>
+      <tr><td>Language grounding</td><td>Provide a known scene graph along with images, state and instructions.</td><td>Improves access to landmarks outside the camera image by design; requires an existing map. The isolated effect of the scene graph has not been measured.</td></tr>
+      <tr><td>Efficient experimentation</td><td>Separate data qualification and rendering, use short waypoint horizons and reuse qualified flights.</td><td>Allows invalid paths to be rejected before RGB rendering. Wall-clock speedup and compute cost are not quantified.</td></tr>
+      <tr><td>Planning and control separation</td><td>Plan targets at a lower rate than the controller tracks them; in hardware, hover during the planner's inference.</td><td>Planner latency and invalid paths remain limitations, especially for continuous flight.</td></tr>
+    <tr><td>Robustness and repeatability</td><td>Qualify nominal flights and variants with +4% mass or −5% roll/pitch authority and start offsets; reject invalid requests.</td><td>Matched starts, geometry, controller and scorer enable comparison; model input formats differ. Mechanical durability and endurance remain unmeasured.</td></tr></tbody>
+  </table></div>
+  <h3>Why simulation is a core part of the robotics work</h3>
+  <p>We needed a simulator that served two different purposes. The camera needed a representative view of the environment for learning, while the flight system needed a model of how the vehicle responds to control inputs. We treated these as separate problems. The reconstruction supplies appearance, the metric gates and collision geometry define feasible space, and the dynamics model and feedback controller determine how the vehicle moves through that space.</p>
+  <p>The initial audit found 598 clearance violations and 402 motion-constraint violations among 1,000 kinematic paths; none qualified unchanged. This separation enabled us to reject non-executable examples and improve the way synthetic trajectories were generated. We did not assume that matching appearance implies matching dynamics, or that a feasible simulated flight is guaranteed to transfer to hardware.</p>
+  <div class="note pending"><strong>Needs confirmation: design targets.</strong> We have documented feasibility criteria for simulation, but do not yet have a contemporaneous set of quantitative physical-system success, latency, durability or cost requirements. Add any original design requirements and the rationale for the physical vehicle and component choices.</div>
+  <p class="source-line">Sources: <a href="#src-slides">final presentation, slides 5–13 and 17–24</a>; <a href="#src-dossier">project dossier</a>; <a href="#src-sim">simulation and controller sources</a>.</p>
+</section>
