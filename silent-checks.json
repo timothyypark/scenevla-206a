@@ -1,0 +1,452 @@
+{
+  "mocap-one.mp4": [
+    "6fb045ec0ca5c2656ad437b6c11eecb5cf27a18c",
+    3519788,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080
+        }
+      ],
+      "format": {
+        "duration": "4.833333"
+      }
+    }
+  ],
+  "blue-comparison.mp4": [
+    "7cd46d4216466314d8fb3654e9039fab597cc018",
+    888847,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "52.066667"
+      }
+    }
+  ],
+  "find_dog.mp4": [
+    "510906b918060512d71e26a9d1940d929176e196",
+    573135,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "36.033333"
+      }
+    }
+  ],
+  "gate_2_left.mp4": [
+    "441f755f32c3c0b1cc033eac87b96818ddc9f9d2",
+    628416,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "36.033333"
+      }
+    }
+  ],
+  "mocap-two.mp4": [
+    "9cb5af9a35a633bd7872eae191670d20fb409073",
+    1048707,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 608,
+          "height": 1080
+        }
+      ],
+      "format": {
+        "duration": "4.500000"
+      }
+    }
+  ],
+  "upper-onboard.mp4": [
+    "62ee30df078d92c702ea735fef8177e2f5b0cf5d",
+    3599661,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "32.766016"
+      }
+    }
+  ],
+  "observe_above.mp4": [
+    "28f91417a128492171656f91c5d40841a8cd9c80",
+    449169,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "28.033333"
+      }
+    }
+  ],
+  "upper-comparison.mp4": [
+    "dfe3d32631c3b9b9fb83770986901792a8388a71",
+    1725475,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "94.066667"
+      }
+    }
+  ],
+  "lower-comparison.mp4": [
+    "8e426014a0c7f883e5e5d892dbf4bd445270c95d",
+    1497096,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "90.066667"
+      }
+    }
+  ],
+  "gate_1_upper_to_dinosaur.mp4": [
+    "d731e8ad1086630b0dfbb7eda011af783f30d492",
+    888335,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "52.066667"
+      }
+    }
+  ],
+  "gate_2_right.mp4": [
+    "5bee9af943d0034933596320a8eb50c4044f9dea",
+    638602,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "36.033333"
+      }
+    }
+  ],
+  "gate-over.mp4": [
+    "1aa9cb997faa18bf2d68e5caf3c0eb9a97568e6f",
+    14095031,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080
+        }
+      ],
+      "format": {
+        "duration": "20.166667"
+      }
+    }
+  ],
+  "blue-onboard.mp4": [
+    "c239d0b57b4cda94a1f736afd2150bf62f02c0f8",
+    4140337,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "52.066016"
+      }
+    }
+  ],
+  "approach_dog.mp4": [
+    "f0c95a1cf7c2e5b513d7cd1c0336bae2047ea620",
+    446938,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "28.033333"
+      }
+    }
+  ],
+  "offset_gate_1_lower_to_dog.mp4": [
+    "fd68b70a552486504f7338bb1aae242bc57088bc",
+    860650,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "56.066667"
+      }
+    }
+  ],
+  "gate_1_upper.mp4": [
+    "967ae18c78757d465e52dffe7b7776e63035b1b5",
+    632247,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "36.033333"
+      }
+    }
+  ],
+  "shelf.mp4": [
+    "889bae67cf03ae1c0f150024ca4834ced1b2d61c",
+    13654696,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080
+        }
+      ],
+      "format": {
+        "duration": "19.566016"
+      }
+    }
+  ],
+  "gate_2_right_to_dinosaur.mp4": [
+    "73e393fa3a77f5a0a9abe753f8afa3dd22901f80",
+    881570,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "52.066667"
+      }
+    }
+  ],
+  "gate_1_lower_to_dog.mp4": [
+    "10b8130d0e0849c730cd5a68f6e4bd4a2bd3b54d",
+    890489,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "52.066667"
+      }
+    }
+  ],
+  "approach.mp4": [
+    "62bbc968a7b5941854fa5f57cce66f50a05a8060",
+    26793751,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080
+        }
+      ],
+      "format": {
+        "duration": "38.633333"
+      }
+    }
+  ],
+  "warehouse-tour.mp4": [
+    "8618127124e9c245c77cecee50c1001de1e1cf3c",
+    85017954,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 608,
+          "height": 1080
+        }
+      ],
+      "format": {
+        "duration": "168.533333"
+      }
+    }
+  ],
+  "home.mp4": [
+    "f547d12ec6d122ccacffaf05796049133938ddf7",
+    18155505,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080
+        }
+      ],
+      "format": {
+        "duration": "26.100000"
+      }
+    }
+  ],
+  "right-onboard.mp4": [
+    "a29517b5a905ed2c6e859261eabef1eb1bcda020",
+    4236681,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "52.066016"
+      }
+    }
+  ],
+  "gate-through.mp4": [
+    "6980bf451b26700038ffe4611821fb2d70082ec3",
+    21474725,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080
+        }
+      ],
+      "format": {
+        "duration": "30.866667"
+      }
+    }
+  ],
+  "lower-onboard.mp4": [
+    "073e6cad1a323fe53179b4e772e60acc9cce7fb7",
+    5783000,
+    {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 1280,
+          "height": 438
+        }
+      ],
+      "format": {
+        "duration": "90.066016"
+      }
+    }
+  ]
+}
