@@ -42,3 +42,7 @@ jobs=[[0,"1MLCsh7K_Db_dFq_SjuGz4TbNWApSu3dB","c42e689d5e8e728bf253d082d9f45ee0c3
 jobs+= [(16,'assets/media/original-gate-comparison.mp4','','lower-comparison'),(17,'assets/media/warehouse-dronevln.mp4','','blue-onboard'),(18,'assets/media/warehouse-gate-comparison.mp4','','blue-comparison')]
 jobs+= [(19,str(p),'',p.stem) for p in sorted(Path('v2/replays').glob('*.mp4'))]
 with ThreadPoolExecutor(max_workers=3) as pool: list(pool.map(render,jobs))
+
+manifest = {p.name: [subprocess.check_output(['git','hash-object',p],text=True).strip(), p.stat().st_size, probe(p)] for p in out.glob('*.mp4')}
+Path('silent-checks.json').write_text(json.dumps(manifest,indent=2)+'\n')
+print('Total verified files',len(manifest))
