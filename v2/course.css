@@ -10,7 +10,7 @@ header{position:sticky;top:0;background:#fafaf7f7;backdrop-filter:blur(12px);z-i
 .topbar,.brand,nav,.topics,.authors,figcaption,footer .wrap,.links,.tasks a,.key,.controltop{display:flex;align-items:center}
 .topbar{height:76px;gap:30px;justify-content:space-between}
 .topbar a,.topics a,.questions a,.links a,.tasks a,footer a{text-decoration:none}
-.brand{font-size:21px;font-weight:730;letter-spacing:-1px;gap:9px;color:var(--ink)}
+.brand{font-size:21px;font-weight:730;letter-spacing:-.6px;gap:9px;color:var(--ink)}
 .brand svg{color:var(--blue)}nav{gap:clamp(14px,1.8vw,30px)}
 nav a,.compare,.menu{color:var(--grey);font-size:14px;font-weight:520}
 nav a:hover,nav [aria-current],.topics a:hover,.compare:hover,.questions a:hover,.links a:hover,.tasks a:hover{color:var(--blue)}
@@ -21,8 +21,8 @@ nav a:hover,nav [aria-current],.topics a:hover,.compare:hover,.questions a:hover
 .hero>*,.split>*,.paired>*,.loops>*{min-width:0}
 .eyebrow,.ref,.kicker,.topics strong,.flow small{font:600 12px/1.55 var(--mono);text-transform:uppercase;letter-spacing:.065em;color:var(--blue)}
 h1,h2,h3,h4,p,figure,ul,dl{margin:0}
-h1,h2,h3,h4{font-weight:650;line-height:1.1;text-wrap:balance;letter-spacing:-.044em}
-h1{font-size:clamp(70px,7.3vw,106px);letter-spacing:-.076em;margin:16px 0 24px;line-height:.99}
+h1,h2,h3,h4{font-weight:650;line-height:1.1;text-wrap:balance;letter-spacing:-.035em}
+h1{font-size:clamp(70px,7.3vw,106px);letter-spacing:-.043em;margin:16px 0 24px;line-height:.99}
 h1 span,.big span{color:var(--blue)}
 p{color:var(--grey);max-width:76ch;margin-top:15px;text-wrap:pretty}
 strong,b{color:var(--ink)}
@@ -111,7 +111,7 @@ input{width:100%;accent-color:var(--blue);margin:14px 0}
 .loops>div{border-top:1px solid var(--line);padding:23px 0;align-self:stretch;align-content:center}
 .loops p{font-size:16px;margin-top:6px}.loops .eq{border-left:none;margin:0}
 .loops+details{margin:0}
-pre{padding:18px;margin:10px 0 0;overflow:auto;background:#142342;color:#eef4ff;font:14px/1.65 var(--mono);border-radius:7px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;margin:10px 0 0;overflow:auto;background:#142342;color:#eef4ff;font:14px/1.65 var(--mono);border-radius:7px}
 #command figure,#results figure,.tasks,.criteria{margin-top:24px}
 .tasks a{border-top:1px solid var(--line);padding:15px 0;justify-content:space-between;gap:14px;color:var(--ink);font-weight:500}
 .tasks a:last-child{border-bottom:1px solid var(--line)}.tasks span{color:var(--blue);font-size:14px;white-space:nowrap}
@@ -163,3 +163,9 @@ table{font-size:14px}th,td{padding:13px 6px}
 }
 @media(max-width:400px){.feature figcaption{display:grid;gap:5px}.eyebrow{letter-spacing:.03em}.controltop{font-size:12px}.topics a{font-size:13px}.compare,.menu{padding:6px 7px}.questions{grid-template-columns:1fr}}
 @media print{header,.menu,.compare,.topics,footer,input{display:none}section,article{padding:18px 0}body{font-size:11pt}.wrap{width:100%}figure,.loops>div,.bar,table,.diagram,.control{break-inside:avoid}*{print-color-adjust:exact}}
+
+.rosgraph{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px auto 24px;max-width:630px}
+.rosgraph div{background:#eef3fb;display:grid;text-align:center;padding:12px;border:1px solid #d5def0;border-radius:7px;font-size:15px}
+.rosgraph div:nth-child(n+3){grid-column:1/-1}
+.rosgraph span{font-size:14px;color:var(--blue)}
+@media(max-width:760px){.controltop{grid-template-columns:1fr auto 1fr auto 1fr;gap:4px}.controltop span:last-child{display:none}.controltop b{font-size:12px}pre{font-size:12px;padding:13px}.loops .eq{line-height:1.55}.hero h1{letter-spacing:-.04em}}

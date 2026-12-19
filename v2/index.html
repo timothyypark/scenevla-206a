@@ -6,7 +6,7 @@
 <title>SceneVLA — Language-guided drone flight · EECS 206A</title>
 <meta name="description" content="How a Berkeley robotics team used camera geometry, planning, dynamics and feedback control to fly a drone from a language command with Tensr.">
 <meta name="theme-color" content="#fafaf7">
-<link rel="stylesheet" href="course.css">
+<link rel="stylesheet" href="course.css?v=2">
 <script defer src="course.js"></script>
 </head>
 <body id="top">
@@ -14,7 +14,7 @@
 <header><div class="wrap topbar">
 <a href="#top" class="brand" aria-label="SceneVLA home"><svg width="33" height="33" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true"><path d="M10 10L30 30M30 10L10 30"/><circle cx="10" cy="10" r="7"/><circle cx="30" cy="10" r="7"/><circle cx="30" cy="30" r="7"/><circle cx="10" cy="30" r="7"/><circle cx="20" cy="20" r="4" fill="currentColor"/></svg>SceneVLA</a>
 <nav id="nav" aria-label="Report"><a href="#introduction">Introduction</a><a href="#design">Design</a><a href="#implementation">Implementation</a><a href="#results">Results</a><a href="#conclusion">Conclusion</a><a href="#team">Team</a><a href="#materials">Materials</a></nav>
-<a class="compare" href="../" target="_blank" rel="noopener">Original site ↗</a>
+<a class="compare" href="../">Original site ↗</a>
 <button class="menu" aria-controls="nav" aria-expanded="false" hidden>Menu</button>
 </div></header>
 <main>
@@ -54,7 +54,7 @@
 <g fill="#d55927"><circle cx="195" cy="72" r="6"/><circle cx="326" cy="65" r="6"/></g>
 <g text-anchor="middle" font-size="14" font-weight="600" fill="#192b45"><text x="195" y="54">Dinosaur</text><text x="326" y="47">Corgi</text><text x="127" y="184" transform="rotate(-21 127 184)">Wide gate</text><text x="313" y="208">Tall gate</text><text x="206" y="289" fill="#1748bf">Home mat</text></g>
 <path d="M30 277v-36m-5 5 5-5 5 5m-5 31h36m-5-5 5 5-5 5" stroke="#4f6177" fill="none" stroke-width="1.6"/><g font-size="13"><text x="27" y="233">y</text><text x="73" y="281">x</text></g>
-</svg></div><figcaption>Scene 2 · Plan view <a href="../assets/figures/launch-map.png">Measured layout ↗</a></figcaption></figure>
+</svg></div><figcaption>Scene 2 · Plan view <a href="../assets/figures/launch-map.png">Launch map ↗</a></figcaption></figure>
 </div>
 <div class="questions"><a href="#cameras">Where is everything?</a><a href="#planning">Which path is safe?</a><a href="#dynamics">Can the drone fly it?</a><a href="#feedback">How does it stay on track?</a></div>
 </section>
@@ -106,7 +106,7 @@
 </article>
 <article id="planning" class="split">
 <div><div class="ref">Lecture 10A · HW8</div><h3>Planning a path through the gate</h3>
-<p>HW8 taught us to expand obstacles by the robot’s radius. Our first generator checked a swept camera sphere along straight segments, then tried A* on 10 cm and 5 cm grids if blocked. We used quintic timing to limit speed, acceleration and jerk.</p>
+<p>HW8 taught us to expand obstacles by the robot’s radius. Our first generator checked the space swept by a sphere around the camera along straight segments, then tried A* on 10 cm and 5 cm grids if blocked. We used quintic timing to limit speed, acceleration and jerk.</p>
 <p>For Scene 2 we checked the full vehicle envelope. A 1.169 m opening and a 0.337 m radius leave about <b>25 cm on either side</b> at the center.</p>
 <div class="eq">1.169 / 2 − 0.337 = 0.2475 m</div>
 <details><summary>From path to timed trajectory</summary><p>For normalized time u, the initial timing profile was 10u³ − 15u⁴ + 6u⁵. The later continuous generator preserved position, velocity and acceleration between segments. Online, we used PCHIP and cubic Hermite interpolation with continuous velocity. We checked references against 1.25 m/s, 4 m/s² and 1.5 rad/s yaw rate. Acceleration can jump at knots.</p></details></div>
@@ -119,7 +119,7 @@
 <circle cx="205" cy="144" r="5" fill="#2154da"/>
 <path d="M92 49H318m-226-6v12m226-12v12" fill="none" stroke="#414f66"/>
 <g text-anchor="middle" font-size="14" font-weight="600"><text x="164" y="36">1.169 m</text><text x="76" y="111" fill="#853b19">Inflation</text><text x="307" y="251" fill="#2154da">A* route</text></g><path d="M269 246L206 217" stroke="#2356df"/></svg></div>
-<figcaption>Illustrative path · Scene 2 clearance <a href="../assets/media/gate-colliders.png">Original gate CAD ↗</a></figcaption></figure>
+<figcaption>Illustrative path · Scene 2 clearance <a href="../assets/media/gate-colliders.png">Original gate colliders ↗</a></figcaption></figure>
 </article>
 <article id="dynamics" class="split">
 <div><div class="ref">Lectures 1A, 10B, 12A–13A</div><h3>Can the drone fly the path?</h3>
@@ -149,7 +149,7 @@
 <div class="control">
 <div class="controltop"><b>Hover and observe</b><span>→</span><b>Astra plans</b><span>→</span><b>Fly each waypoint</b><span>↺</span></div>
 <div class="flow"><div><strong>MoCap</strong>Pose</div><div class="active" id="posBlock"><strong>Position</strong>Tilt + throttle</div><div id="attBlock"><strong>Attitude</strong>Body rates</div><div><strong>Betaflight</strong>Rate control</div><div><strong>Motors</strong>Thrust</div></div>
-<div class="return">↶ &nbsp; MoCap measures the new pose every control cycle</div>
+<div class="return">↶ &nbsp; MoCap measures the new pose for the next control cycle</div>
 </div>
 <div class="controlsource"><a href="https://docs.google.com/presentation/d/13ThglTalSkOelx-kBhEtQpiBii_QRYM6Gxd7yET_q9Q/preview?slide=id.hdf4a1951696ffc8_0_422">Controller diagram adapted from slide 18 ↗</a></div>
 <div class="loops">
@@ -172,15 +172,16 @@ accel = kp * error - kd * filtered
 tilt = atan(accel / gravity)</code></pre></details>
 </article>
 <article id="ros"><div class="ref">Labs 1–2 · ROS</div><h3>Keeping control active during planning</h3>
-<p>We used the ROS nodes and topics from our first labs to separate slower waypoint requests from the control loop. Every 20 ms, the safety supervisor checked the geofence, MoCap availability, watchdog and pilot override. Loss of MoCap triggered a landing command.</p>
+<p>We used ROS nodes and topics from our first labs to separate slower waypoint requests from the control loop. Every 20 ms, the safety supervisor checked the geofence, MoCap availability, watchdog and pilot override. We configured the drone to land if it lost MoCap.</p>
 <details><summary>Hardware and software connections</summary>
+<div class="rosgraph"><div><strong>Astra</strong><span>Waypoints ↓</span></div><div><strong>MoCap</strong><span>Measured pose ↓</span></div><div><strong>Jetson controller · 50 Hz</strong><span>Body rates and throttle ↓</span></div><div><strong>Betaflight → Motors</strong></div></div>
 <dl><dt>Planner → Jetson</dt><dd>Waypoints set the next targets. MoCap supplies measured pose to the Jetson controller.</dd>
 <dt>Jetson → Betaflight</dt><dd>Body rates and throttle drive the flight controller in Acro mode. A pilot can override autonomous flight.</dd><dt>Flight controller → motors</dt><dd>Rotor thrust changes the airframe’s motion. MoCap closes the feedback loop.</dd>
 <dt>Testbed</dt><dd>Stacked PVC gates, warehouse shelving, landmarks and a blue landing mat define the tasks. The original simulated gate measures 1.2192 × 0.600 × 2.398 m and uses 21 collision shapes.</dd></dl>
 <img src="../assets/media/gate-colliders.png" loading="lazy" alt="Original stacked PVC gate with its simulated collision shapes outlined in cyan"></details>
 </article>
 <article id="command"><div class="ref">One command, start to finish</div><h3>“Fly through gate 2, then look at the dinosaur.”</h3>
-<p>The map locates both targets. Astra uses the camera view and pose to choose waypoints. The controller tracks them using MoCap, then holds position for a new observation. To finish, the drone must clear the opening, turn toward the dinosaur and stop with it in view.</p>
+<p>The scene graph locates both targets, even when the dinosaur is out of view. Astra uses the camera image and pose to choose waypoints. We express the targets in a common frame. The controller tracks them using MoCap, then holds position for a new observation. To finish, the drone must clear the opening, turn toward the dinosaur and stop with it in view.</p>
 <figure><video controls playsinline preload="metadata" src="../assets/media/warehouse-astra.mp4#t=0.15" aria-label="Simulated Astra gate-to-dinosaur task with onboard and world views"></video><figcaption>Astra · Simulated gate passage and final view <a href="#flights">Physical task ↓</a></figcaption></figure>
 </article></section>
 <section id="results"><div class="kicker">Results</div><h2>What happened in flight?</h2>
@@ -207,7 +208,7 @@ tilt = atan(accel / gravity)</code></pre></details>
 <p>On hardware, a pilot intervened. Matching the control log to the <a href="https://docs.google.com/presentation/d/13ThglTalSkOelx-kBhEtQpiBii_QRYM6Gxd7yET_q9Q/preview?slide=id.hdf4a1951696ffc8_0_453">intervention footage ↗</a> would help isolate the cause.</p>
 </section>
 <section id="conclusion"><div class="kicker">Conclusion</div><h2>Did we meet our goals?</h2>
-<p class="intro">The hardest part of the first 1,000 paths was making them flyable. Once the controller could track a trajectory, the planner still had to pick a route that completed the instruction.</p>
+<p class="intro">The first 1,000 paths showed why we needed both clearance and dynamics checks. The gate replay exposed a second problem. Even when the controller could track every proposed motion, the drone could still fall short of the goal.</p>
 <table class="criteria"><thead><tr><th>Criterion</th><th>Assessment</th><th>Evidence</th></tr></thead><tbody>
 <tr><th>Follow instructions</th><td>Partly met</td><td>Completion depended on the planner and layout.</td></tr>
 <tr><th>Clear obstacles</th><td>Partly met</td><td>We qualified training routes. Online proposals still missed gates.</td></tr>
