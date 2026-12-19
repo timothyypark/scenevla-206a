@@ -6,7 +6,7 @@
 <title>SceneVLA — Language-guided drone flight · EECS 206A</title>
 <meta name="description" content="EECS 206A Group 42 project report on language-guided warehouse navigation in simulation and on a physical drone.">
 <meta name="theme-color" content="#fafaf7">
-<link rel="stylesheet" href="course.css?v=7">
+<link rel="stylesheet" href="course.css?v=8">
 <script defer src="course.js?v=6"></script>
 </head>
 <body id="top">
@@ -33,7 +33,7 @@
 <div class="split">
 <div><p>When a warehouse aisle is busy, moving an item from a shelf to a transfer station can mean waiting for floor traffic to clear. Tensr is exploring whether drones can use the space above the aisles. We worked on the navigation problem.</p>
 <p>In our test area, PVC gates stood in for racks, a dinosaur and a corgi marked transfer stations, and a blue mat marked home. We wanted to tell the drone “Fly through gate 2, then face the dinosaur” without specifying any coordinates.</p>
-<p>We recreated the warehouse in simulation, generated 1,256 training flights and fine-tuned a vision-language-action model called DroneVLN. We compared it with GPT-6.2 Astra in simulation and used Astra for the physical flights.</p></div>
+<p>We recreated the warehouse in simulation, generated 1,256 training flights and fine-tuned a vision-language-action model called SceneVLA. We compared it with GPT-6.2 Astra in simulation and used Astra for the physical flights.</p></div>
 <figure><div class="map panel">
 <svg viewBox="0 0 440 324" role="img" aria-label="Top view of Scene 2, with the mat between the angled wide gate and the tall gate, and the dinosaur and corgi beyond.">
 <defs><pattern id="grid" width="33" height="33" patternUnits="userSpaceOnUse"><path d="M33 0H0V33" fill="none" stroke="#dfe4e9"/></pattern></defs>
@@ -57,7 +57,7 @@
 <div class="split half"><div><h3>How the drone follows a route</h3>
 <p>We split the task between a planner and a controller. The planner uses the instruction, camera image, pose and a map of named objects called a scene graph. It sends the controller a series of waypoints, each with a position and heading.</p>
 <p>We could swap planners in simulation while keeping the controller fixed. On the physical drone, an onboard controller used motion capture (MoCap) to track Astra’s waypoints.</p></div>
-<table><thead><tr><th>Planner</th><th>Simulation</th><th>Hardware</th></tr></thead><tbody><tr><th>DroneVLN<small>Our fine-tuned VLA</small></th><td>Yes</td><td>No</td></tr><tr><th>GPT-6.2 Astra<small>Off the shelf</small></th><td>Yes</td><td>Yes</td></tr></tbody></table></div>
+<table><thead><tr><th>Planner</th><th>Simulation</th><th>Hardware</th></tr></thead><tbody><tr><th>SceneVLA<small>Our fine-tuned model</small></th><td>Yes</td><td>No</td></tr><tr><th>GPT-6.2 Astra<small>Off the shelf</small></th><td>Yes</td><td>Yes</td></tr></tbody></table></div>
 <h3>Design trade-offs</h3>
 <p>To complete the project and fly safely on hardware within the semester, we limited testing to a mapped space with motion capture and a pilot ready to take over.</p>
 <dl><dt>Hover during inference</dt><dd>The physical drone holds position while it waits for a plan. This costs battery life. In simulation, we paused the clock while the planner ran.</dd>
@@ -69,20 +69,20 @@
 <article id="cameras"><h3>Camera geometry and warehouse reconstruction</h3>
 <p>To train on camera images, we needed the simulated drone to see the same landmarks in the same places as the real drone. We used the pinhole camera model to match features across photographs and Gaussian splatting to recreate the view. We added solid gate models so the simulator could also detect collisions.</p>
 <div class="paired tours">
-<figure class="single"><video controls playsinline preload="metadata" src="../assets/media/warehouse-first-scene.mp4#t=0.15" aria-label="First warehouse reconstruction"></video><figcaption>First warehouse reconstruction</figcaption></figure>
-<figure class="single"><video controls playsinline preload="metadata" src="../assets/media/warehouse-bare.mp4#t=0.15" aria-label="Second warehouse before gate placement"></video><figcaption>Second warehouse before gate placement</figcaption></figure>
-<figure class="single"><video controls playsinline preload="metadata" src="../assets/media/warehouse-populated.mp4#t=0.15" aria-label="Second warehouse with gates and landmarks"></video><figcaption>Second warehouse with gates and landmarks</figcaption></figure>
+<figure class="single"><video controls muted playsinline preload="metadata" src="../assets/media/warehouse-first-scene.mp4#t=0.15" aria-label="First warehouse reconstruction"></video><figcaption>First warehouse reconstruction</figcaption></figure>
+<figure class="single"><video controls muted playsinline preload="metadata" src="../assets/media/warehouse-bare.mp4#t=0.15" aria-label="Second warehouse before gate placement"></video><figcaption>Second warehouse before gate placement</figcaption></figure>
+<figure class="single"><video controls muted playsinline preload="metadata" src="../assets/media/warehouse-populated.mp4#t=0.15" aria-label="Second warehouse with gates and landmarks"></video><figcaption>Second warehouse with gates and landmarks</figcaption></figure>
 </div>
 <h4>How closely did the map match the warehouse?</h4>
 <p>We matched eight points on the floor in a photograph to their locations on the map. Because the points lie on one plane, we could fit a single transformation, called a homography, to place the launch mat. The root mean square distance between the transformed points and their mapped locations was <b>4.1 cm</b>. That measures the local fit near the mat. Fitting the full warehouse perimeter gave a larger error of 25.3 cm.</p>
 <div class="eq">λ p̃ = K [ R<sub>CW</sub> | t<sub>CW</sub> ] P̃<sub>W</sub></div>
 <p>We also checked the alignment in the images. We transformed each 3D point into the camera frame and used the camera intrinsics K to predict its pixel location. Across three photo alignments, SuperPoint and LightGlue gave us 135, 180 and 349 consistent matches. The median distance from a predicted pixel to its match was 1.7–1.9 pixels in images 1,000 pixels wide.</p></article>
 <article id="frames"><h3>Coordinate frames</h3>
-<p>Our scene graph stores positions in warehouse coordinates. DroneVLN predicts how far to move forward, left and up relative to the drone’s starting heading. To send those predictions to the controller, we rotate each offset by the starting yaw ψ<sub>0</sub> and add the same starting position.</p>
+<p>Our scene graph stores positions in warehouse coordinates. SceneVLA predicts how far to move forward, left and up relative to the drone’s starting heading. To send those predictions to the controller, we rotate each offset by the starting yaw ψ<sub>0</sub> and add the same starting position.</p>
 <div class="eq">p<sub>W,i</sub> = p<sub>W,0</sub> + R<sub>z</sub>(ψ<sub>0</sub>) Δp<sub>h,i</sub></div>
 <p>For example, if the drone faces along the warehouse x-axis, a 1 m forward command adds 1 m to x. After a 90° left turn, the same command adds 1 m to y. Using the wrong frame would send the drone sideways as it approached a gate.</p>
 <h4>From pose to training label</h4>
-<p>To teach DroneVLN what to do next, we paired each simulated camera image with the drone’s poses 0.5, 1.0 and 1.5 seconds later. We reversed the transformation above to express all three movements relative to the drone’s position and heading when it captured the image. These offsets and heading changes became the training labels.</p>
+<p>To teach SceneVLA what to do next, we paired each simulated camera image with the drone’s poses 0.5, 1.0 and 1.5 seconds later. We reversed the transformation above to express all three movements relative to the drone’s position and heading when it captured the image. These offsets and heading changes became the training labels.</p>
 <div class="eq">Δp<sub>h,i</sub> = R<sub>z</sub>(−ψ<sub>0</sub>)(p<sub>W,i</sub> − p<sub>W,0</sub>)<br>Δψ<sub>i</sub> = wrap(ψ<sub>i</sub> − ψ<sub>0</sub>)</div>
 <p>Yaw alone works for a heading-relative command, but the camera tilts whenever the drone rolls or pitches. To reconstruct the camera view, we used the drone’s quaternion to recover all three rotations and combined the body pose with the camera mount transform, g<sub>WC</sub> = g<sub>WB</sub> g<sub>BC</sub>.</p>
 </article>
@@ -120,7 +120,7 @@
 <g font-size="15" font-weight="600"><text x="253" y="40" fill="#2454d8">Thrust</text><text x="217" y="244" fill="#b34c22">Weight</text><text x="41" y="164" fill="#405674">Drag</text></g></svg></div><figcaption>Tilting the drone directs part of its thrust forward.</figcaption></figure>
 </article>
 <article id="training"><h3>Training flight generation</h3>
-<p>DroneVLN needed examples of what the drone should do when it sees a particular image and receives an instruction. We wrote a program to generate those flights in simulation. For a gate crossing, it used the map to plan a route that approached the requested opening and continued through to the other side. We then ran the simulated controller and recorded the images and poses along the flight.</p>
+<p>SceneVLA needed examples of what the drone should do when it sees a particular image and receives an instruction. We wrote a program to generate those flights in simulation. For a gate crossing, it used the map to plan a route that approached the requested opening and continued through to the other side. We then ran the simulated controller and recorded the images and poses along the flight.</p>
 <h4>What changed after we watched a pilot fly?</h4>
 <p>Our first 1,000 demonstrations included a stop at each waypoint. To see how a person handled the same kind of maneuver, we recorded a human pilot’s stick inputs and the simulated drone’s motion over 24 flights. The pilot often turned while moving, especially on approach and between gates.</p>
 <figure><img src="../assets/figures/flight-controls.png" loading="lazy" alt="The pilot used the most yaw on approach and between gates. His crossing speeds varied more than the original generator’s speeds at gate 1.">
@@ -145,14 +145,14 @@
 <tbody><tr><th>Total flight</th><td>85.6 s</td><td>41.3 s</td></tr><tr><th>Nearly stationary in transit</th><td>31.4 s</td><td>1.9 s</td></tr></tbody></table>
 <p>We counted pauses of at least half a second below 0.05 m/s, excluding takeoff and the final observation. These times describe the training demonstrations, before either planner was evaluated.</p>
 </article>
-<article id="learning"><h3>VLA training</h3>
-<p>We split the 1,256 simulated flights into 150,738 short training examples. We fine-tuned DroneVLN, based on OpenVLA-Mini, for about 15 hours. For each camera image, pose, scene graph and instruction, the model predicts 12 tokens. Each group of four encodes the forward, left, upward and yaw changes for one of the next three waypoints.</p>
+<article id="learning"><h3>Training SceneVLA</h3>
+<p>We split the 1,256 simulated flights into 150,738 short training examples. We trained SceneVLA by fine-tuning OpenVLA-Mini for about 15 hours. For each camera image, pose, scene graph and instruction, the model predicts 12 tokens. Each group of four encodes the forward, left, upward and yaw changes for one of the next three waypoints.</p>
 <h4>Following predicted waypoints in simulation</h4>
 <p>During evaluation, the controller needed a target at every update between predicted waypoints. We filled those gaps with piecewise cubic interpolation (PCHIP and cubic Hermite). This keeps velocity continuous, although acceleration can change abruptly where segments meet. We checked these online trajectories against separate limits of 1.25 m/s for speed, 4 m/s² for acceleration and 1.5 rad/s for yaw rate.</p>
-<p>In this test, we asked the drone to fly through the lower opening of gate 1. Both planners cleared it. Astra crossed the gate about 6 seconds into the simulation and DroneVLN crossed about 33 seconds in.</p>
+<p>In this test, we asked the drone to fly through the lower opening of gate 1. Both planners cleared it. Astra crossed the gate about 6 seconds into the simulation and SceneVLA crossed about 33 seconds in.</p>
 <div class="recordings sim-pair">
-<figure class="recording wide-view"><iframe src="https://drive.google.com/file/d/1MLCsh7K_Db_dFq_SjuGz4TbNWApSu3dB/preview" title="DroneVLN · Onboard and overhead views" width="1280" height="438" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>DroneVLN · Onboard and overhead views</figcaption></figure>
-<figure><video controls playsinline preload="metadata" src="../assets/media/original-gate-comparison.mp4#t=0.15" aria-label="DroneVLN (left) and Astra (right) · Lower opening"></video><figcaption>DroneVLN (left) and Astra (right) · Lower opening</figcaption></figure>
+<figure class="recording wide-view"><video controls muted playsinline preload="metadata" src="silent/lower-onboard.mp4#t=0.15" aria-label="SceneVLA · Onboard and overhead views"></video><figcaption>SceneVLA · Onboard and overhead views</figcaption></figure>
+<figure><video controls muted playsinline preload="metadata" src="silent/lower-comparison.mp4#t=0.15" aria-label="SceneVLA (left) and Astra (right) · Lower opening"></video><figcaption>SceneVLA (left) and Astra (right) · Lower opening</figcaption></figure>
 </div>
 </article>
 <article id="feedback"><h3>Physical flight controller</h3>
@@ -163,7 +163,7 @@
 <div class="return">↶ &nbsp; MoCap measures the new pose for the next control cycle</div>
 </div>
 <div class="loops">
-<div><h4>Position</h4><p>We used proportional–derivative (PD) control to compute the desired acceleration from horizontal position and velocity errors. This acceleration set the tilt angle.</p></div>
+<div><h4>Position</h4><p>We used proportional–derivative (PD) control to decide how far to tilt the drone. The position error tells the controller which way to accelerate. As the drone approaches a fixed waypoint, the velocity term makes it slow down so it can stop there.</p></div>
 <div class="eq">a<sub>d</sub> = k<sub>p</sub> e + k<sub>d</sub> ė<br>θ<sub>d</sub> = atan(a<sub>d</sub> / g)</div>
 <div><h4>Height</h4><p>Hover throttle balances the drone’s weight. We added integral action to the PD controller to correct persistent altitude errors.</p></div>
 <div class="eq">u = u<sub>hover</sub> + k<sub>p</sub> e<sub>z</sub> + k<sub>i</sub> ∫ e<sub>z</sub> dt + k<sub>d</sub> ė<sub>z</sub></div>
@@ -172,14 +172,14 @@
 <div><h4>Velocity estimation and limits</h4><p>We estimated velocity using finite differences and applied a 5 Hz low-pass filter. Saturation bounded the commands. Anti-windup limited integral buildup when a command hit its limit.</p></div>
 <div class="eq">v<sub>k</sub> ≈ (p<sub>k</sub> − p<sub>k−1</sub>) / Δt<br>v̂<sub>k</sub> = v̂<sub>k−1</sub> + α(v<sub>k</sub> − v̂<sub>k−1</sub>)</div>
 </div>
-<div class="example"><p>For one horizontal axis, we filtered the measured velocity before computing the tilt command.</p><pre><code>error = target - position
+<div class="example"><p>For a fixed waypoint, the desired velocity is zero. On each horizontal axis, we subtract the filtered velocity term from the position correction and use the resulting acceleration to set the tilt.</p><pre><code>error = target - position
 velocity = (position - previous) / dt
 filtered += alpha * (velocity - filtered)
 accel = kp * error - kd * filtered
 tilt = atan(accel / gravity)</code></pre></div>
 </article>
 <article id="ros"><h3>ROS integration and safety</h3>
-<p>We chose Astra for hardware after it completed 20 of 22 tasks in the second simulated layout. DroneVLN completed 2. The trade-off was latency. In one gate trial, Astra took a median of 7.0 seconds per request compared with 0.21 seconds for DroneVLN. The physical drone had to keep stabilizing itself throughout that wait.</p>
+<p>We chose Astra for hardware after it completed 20 of 22 tasks in the second simulated layout. SceneVLA completed 2. The trade-off was latency. In one gate trial, Astra took a median of 7.0 seconds per request compared with 0.21 seconds for SceneVLA. The physical drone had to keep stabilizing itself throughout that wait.</p>
 <p>We used ROS nodes and topics to separate waypoint requests from the 50 Hz control loop. Every 20 ms, the safety supervisor checked the geofence, MoCap availability, watchdog and pilot override. We configured the drone to land if it lost MoCap and allowed a pilot to take over at any time.</p>
 <h4>Hardware and software connections</h4>
 <div class="hardware"><div class="rosgraph"><div><strong>Astra</strong><span>Waypoints ↓</span></div><div><strong>MoCap</strong><span>Measured pose ↓</span></div><div><strong>Jetson controller · 50 Hz</strong><span>Body rates and throttle ↓</span></div><div><strong>Betaflight → Motors</strong></div></div>
@@ -191,31 +191,31 @@ tilt = atan(accel / gravity)</code></pre></div>
 <article id="command"><h3>Gate 2 flight example</h3>
 <p>We gave both planners the same starting pose and instruction in the second warehouse layout. The drone had to fly through the right opening of gate 2 and then face the dinosaur. The scene graph gave the planners the dinosaur’s location even when it was outside the camera view.</p>
 <div class="recordings sim-pair">
-<figure class="recording wide-view"><iframe src="https://drive.google.com/file/d/10nug4JZn5RSYOBgAPQLzIb7t0_vnvYq9/preview" title="DroneVLN · Approach to the right opening" width="1280" height="438" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>DroneVLN · Approach to the right opening</figcaption></figure>
+<figure class="recording wide-view"><video controls muted playsinline preload="metadata" src="silent/right-onboard.mp4#t=0.15" aria-label="SceneVLA · Approach to the right opening"></video><figcaption>SceneVLA · Approach to the right opening</figcaption></figure>
 <figure class="recording wide-view"><iframe src="https://drive.google.com/file/d/1utamAlXfSZygNiAZM6k7eonLhniZow7k/preview" title="Astra · Gate crossing and final turn" width="1280" height="438" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Astra · Gate crossing and final turn</figcaption></figure>
 </div>
-<p>DroneVLN approached the gate but never crossed it. Astra cleared the opening and turned to bring the dinosaur into view.</p>
+<p>SceneVLA approached the gate but never crossed it. Astra cleared the opening and turned to bring the dinosaur into view.</p>
 </article></section>
 <section id="results"><h2>Results</h2>
 <h3 id="flights">Physical demonstrations</h3>
 <p>We tested four commands in the warehouse. The first two use the same landmark but ask the drone to take different routes to it.</p>
 <div class="recordings">
-<figure class="recording"><iframe src="https://drive.google.com/file/d/1ck7ZKCDHL1EgU4ytOcMfp814lKGn4aDY/preview" title="Fly through gate 2 and face the dinosaur" width="640" height="360" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Fly through gate 2 and face the dinosaur</figcaption></figure>
-<figure class="recording"><iframe src="https://drive.google.com/file/d/17Qxg-39yfD2StWuNkdKeiCEaZ9Jb0F8_/preview" title="Fly over gate 2 toward the dinosaur" width="640" height="360" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Fly over gate 2 toward the dinosaur</figcaption></figure>
-<figure class="recording"><iframe src="https://drive.google.com/file/d/13b0VLhe1WIhrjFXKvibFskxM0tajkJda/preview" title="Fly over gate 2 and land on the shelf" width="640" height="360" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Fly over gate 2 and land on the shelf</figcaption></figure>
-<figure class="recording"><iframe src="https://drive.google.com/file/d/1_AsjWJ3NOgOdffLNbxXpA43WKlgwNm-T/preview" title="Land on the blue home mat" width="640" height="360" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Land on the blue home mat</figcaption></figure>
+<figure class="recording"><video controls muted playsinline preload="metadata" src="silent/gate-through.mp4#t=0.15" aria-label="Fly through gate 2 and face the dinosaur"></video><figcaption>Fly through gate 2 and face the dinosaur</figcaption></figure>
+<figure class="recording"><video controls muted playsinline preload="metadata" src="silent/gate-over.mp4#t=0.15" aria-label="Fly over gate 2 toward the dinosaur"></video><figcaption>Fly over gate 2 toward the dinosaur</figcaption></figure>
+<figure class="recording"><video controls muted playsinline preload="metadata" src="silent/shelf.mp4#t=0.15" aria-label="Fly over gate 2 and land on the shelf"></video><figcaption>Fly over gate 2 and land on the shelf</figcaption></figure>
+<figure class="recording"><video controls muted playsinline preload="metadata" src="silent/home.mp4#t=0.15" aria-label="Land on the blue home mat"></video><figcaption>Land on the blue home mat</figcaption></figure>
 </div>
 <h3>Simulated task completion</h3>
 <p>We tested whether each planner could finish the entire instruction using the same simulated controller. Scene 1 used the original gate layout. Scene 2 changed the layout and added the warehouse landmarks.</p>
-<table class="limits"><thead><tr><th>Planner</th><th>Scene 1 · Original layout</th><th>Scene 2 · Warehouse</th></tr></thead><tbody><tr><th>DroneVLN</th><td>5 of 9</td><td>2 of 22</td></tr><tr><th>Astra</th><td>6 of 9</td><td>20 of 22</td></tr></tbody></table>
-<p>Only one task separated the planners in the original layout. In the warehouse, Astra completed 18 more tasks. DroneVLN trained on one gate layout, so one question is whether more varied training scenes would help it adapt when the gates move.</p>
+<table class="limits"><thead><tr><th>Planner</th><th>Scene 1 · Original layout</th><th>Scene 2 · Warehouse</th></tr></thead><tbody><tr><th>SceneVLA</th><td>5 of 9</td><td>2 of 22</td></tr><tr><th>Astra</th><td>6 of 9</td><td>20 of 22</td></tr></tbody></table>
+<p>Only one task separated the planners in the original layout. In the warehouse, Astra completed 18 more tasks. SceneVLA trained on one gate layout, so one question is whether more varied training scenes would help it adapt when the gates move.</p>
 <h3>Failure analysis</h3>
-<p>We repeated the gate 2 instruction from the blue mat. DroneVLN again fell short of the opening, even though the controller accepted all 16 of its waypoint proposals. Astra also had 16 proposals accepted and completed the task.</p>
-<figure><video controls playsinline preload="metadata" src="../assets/media/warehouse-gate-comparison.mp4#t=0.2" aria-label="Matched simulation replay, DroneVLN on the left and Astra on the right"></video><figcaption>DroneVLN on the left and Astra on the right · Blue mat start</figcaption></figure>
-<p>Each of DroneVLN’s short moves passed the motion checks. To catch a stalled approach, we could track the distance to the gate across successive plans and request a new route if that distance stops decreasing.</p>
-<p>In the original layout, we asked the drone to fly through the upper opening of gate 2 and face the dinosaur. Neither planner passed this trial. DroneVLN’s run ended before it cleared the opening. Astra cleared the gate and faced the dinosaur, then crossed a gate again after the task was complete.</p>
+<p>We repeated the gate 2 instruction from the blue mat. SceneVLA again fell short of the opening, even though the controller accepted all 16 of its waypoint proposals. Astra also had 16 proposals accepted and completed the task.</p>
+<figure><video controls muted playsinline preload="metadata" src="silent/blue-comparison.mp4#t=0.2" aria-label="Matched simulation replay, SceneVLA on the left and Astra on the right"></video><figcaption>SceneVLA on the left and Astra on the right · Blue mat start</figcaption></figure>
+<p>Each of SceneVLA’s short moves passed the motion checks. To catch a stalled approach, we could track the distance to the gate across successive plans and request a new route if that distance stops decreasing.</p>
+<p>In the original layout, we asked the drone to fly through the upper opening of gate 2 and face the dinosaur. Neither planner passed this trial. SceneVLA’s run ended before it cleared the opening. Astra cleared the gate and faced the dinosaur, then crossed a gate again after the task was complete.</p>
 <div class="route-example">
-<figure class="recording wide-view"><iframe src="https://drive.google.com/file/d/1qUknQRd76niq4JzCpRF_TvjsgCpDrhQm/preview" title="DroneVLN (left) and Astra (right) · Upper opening of gate 2" width="1280" height="438" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>DroneVLN (left) and Astra (right) · Upper opening of gate 2</figcaption></figure>
+<figure class="recording wide-view"><video controls muted playsinline preload="metadata" src="silent/upper-comparison.mp4#t=0.15" aria-label="SceneVLA (left) and Astra (right) · Upper opening of gate 2"></video><figcaption>SceneVLA (left) and Astra (right) · Upper opening of gate 2</figcaption></figure>
 <a href="demos.html#upper-gate">See each planner’s camera view ↗</a>
 </div>
 <p>A pilot also had to intervene during physical testing. To distinguish a planning error from a tracking error, we would compare the commanded waypoints with the motion-capture trace just before takeover. The footage alone cannot tell us which caused the intervention.</p>

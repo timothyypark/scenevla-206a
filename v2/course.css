@@ -205,3 +205,6 @@ footer{font-size:12px}
 .gallery #simulation>h2{margin-top:28px}
 @media(max-width:940px){.tours{grid-template-columns:1fr;max-width:640px}.sim-pair:has(.wide-view){grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.sim-pair video,.wide-view iframe{min-height:150px}}
+
+.recording:not(.wide-view) video{aspect-ratio:16/9;object-fit:contain;background:#121c2a}
+.recording.wide-view video{aspect-ratio:1280/438}
