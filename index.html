@@ -6,7 +6,7 @@
 <title>SceneVLA — Language-guided drone flight · EECS 206A</title>
 <meta name="description" content="EECS 206A Group 42 project report on language-guided warehouse navigation in simulation and on a physical drone.">
 <meta name="theme-color" content="#fafaf7">
-<link rel="stylesheet" href="assets/course.css?v=10">
+<link rel="stylesheet" href="assets/course.css?v=11">
 <script defer src="assets/course.js?v=10"></script>
 </head>
 <body id="top">
@@ -194,8 +194,13 @@ tilt = atan(accel / gravity)</code></pre></div>
 <p>We chose Astra for hardware after it completed 20 of 22 tasks in the second simulated layout. Our finetuned VLA completed 2. The trade-off was latency. In one gate trial, Astra took a median of 7.0 seconds per request compared with 0.21 seconds for our finetuned VLA. The physical drone had to keep stabilizing itself throughout that wait.</p>
 <p>In class, we learned how ROS nodes exchange messages over topics. We used separate nodes so the controller could run at 50 Hz even when the planner took seconds to respond. Every 20 ms, the safety supervisor checked the geofence, MoCap availability, watchdog and pilot override. We configured the drone to land if it lost MoCap and allowed a pilot to take over at any time.</p>
 <h4>Physical components and connections</h4>
-<p>We flew inside a netted area with PVC gates, a shelf and a blue launch mat. The <a href="#overview" data-start="73">overview shows the setup at 1:13</a>. The <a href="#flights">physical flights</a> show how the drone moved through the same space.</p>
-<div class="hardware"><div class="rosgraph"><div><strong>Astra</strong><span>Waypoints ↓</span></div><div><strong>MoCap</strong><span>Measured pose ↓</span></div><div><strong>Jetson controller · 50 Hz</strong><span>Body rates and throttle ↓</span></div><div><strong>Betaflight → Motors</strong></div></div>
+<p>We flew inside a netted test area. The PVC gates stood in for warehouse racks, and the blue mat marked the drone’s starting position. We used the same landmarks in the <a href="#flights">physical flights</a> and the simulation.</p>
+<div class="hardware"><div class="test-area">
+<figure>
+<a href="assets/test-area.jpg" aria-label="Open the full-size photo of the warehouse test area"><img src="assets/test-area.jpg" width="2048" height="1536" loading="lazy" alt="Drone on the blue mat facing two white PVC gates, with the dinosaur and corgi beyond them inside the flight net."></a>
+<figcaption><span>View from the launch mat</span><a href="#overview" data-start="73">Watch the setup at 1:13 ↗</a></figcaption>
+</figure>
+<div class="rosgraph"><div><strong>Astra</strong><span>Waypoints ↓</span></div><div><strong>MoCap</strong><span>Measured pose ↓</span></div><div><strong>Jetson controller · 50 Hz</strong><span>Body rates and throttle ↓</span></div><div><strong>Betaflight → Motors</strong></div></div></div>
 <div><table aria-label="Physical flight components"><thead><tr><th scope="col">Component</th><th scope="col">Role in flight</th></tr></thead>
 <tbody><tr><th scope="row">Onboard camera</th><td>Provides the planner’s view of the warehouse.</td></tr>
 <tr><th scope="row">Motion capture</th><td>Measures position and orientation for feedback.</td></tr>
@@ -271,6 +276,12 @@ tilt = atan(accel / gravity)</code></pre></div>
 </section>
 <section id="materials"><h2>Additional Materials</h2>
 <div class="links"><a href="demos.html">Simulation and physical flight demos ↗</a><a href="https://github.com/timothyypark/isaac_drone_vla/tree/feature/vla-waypoint-inference">Project code (private repository) ↗</a></div>
+<p>We couldn’t obtain Tensr’s CAD files, hardware datasheets or launch files for public release. Readers with access to our private repository can view the materials we used for simulation and testing.</p>
+<ul class="repo-files">
+<li><strong>3D models</strong><span><a href="https://github.com/timothyypark/isaac_drone_vla/tree/7d99a2f3dd0ccaa3ab28335697b2ca72c03f23fc/assets/gates/pvc">PVC gate models</a> and <a href="https://github.com/timothyypark/isaac_drone_vla/blob/7d99a2f3dd0ccaa3ab28335697b2ca72c03f23fc/hardware/drones/archer_b2/archer_b2.usda">drone model</a> in USD format</span></li>
+<li><strong>Hardware specifications</strong><span>Archer B2 <a href="https://github.com/timothyypark/isaac_drone_vla/blob/7d99a2f3dd0ccaa3ab28335697b2ca72c03f23fc/hardware/README.md">hardware profile</a> and <a href="https://github.com/timothyypark/isaac_drone_vla/blob/7d99a2f3dd0ccaa3ab28335697b2ca72c03f23fc/hardware/archer_b2.yaml">calibration data</a></span></li>
+<li><strong>Running the simulation</strong><span><a href="https://github.com/timothyypark/isaac_drone_vla/blob/7d99a2f3dd0ccaa3ab28335697b2ca72c03f23fc/drone_racer/ros/launch/isaac_ros_bridge.launch.py">ROS 2 bridge launch file</a> and <a href="https://github.com/timothyypark/isaac_drone_vla/blob/7d99a2f3dd0ccaa3ab28335697b2ca72c03f23fc/scripts/run_vla_inference.sh">inference script</a></span></li>
+</ul>
 </section></div></main>
 <footer><div class="wrap"><span>SceneVLA · EECS 206A · Group 42</span><a href="#top">Back to top ↑</a></div></footer>
 </body></html>

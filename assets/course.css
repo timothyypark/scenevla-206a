@@ -223,3 +223,13 @@ footer{font-size:12px}
 #conclusion th[scope=row],.hardware th[scope=row]{width:29%;vertical-align:top}
 .hardware td,#conclusion td{color:var(--grey);vertical-align:top}
 p code{font:0.9em var(--mono);overflow-wrap:anywhere}
+
+#ros .test-area img{margin:0;max-width:100%;height:auto}
+.test-area figure{margin:0 0 22px}
+.test-area figcaption{margin-top:8px}
+.test-area .rosgraph{margin:0}
+.hardware>div{min-width:0}
+#materials .repo-files{list-style:none;padding:0;margin-top:18px;max-width:850px;color:var(--grey);font-size:16px}
+.repo-files li{display:grid;grid-template-columns:13em 1fr;gap:18px;padding:12px 0;border-top:1px solid var(--line)}
+.repo-files strong{color:var(--ink);font-weight:600}
+@media(max-width:760px){.repo-files li{grid-template-columns:1fr;gap:4px}}
