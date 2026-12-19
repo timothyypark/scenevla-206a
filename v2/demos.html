@@ -6,26 +6,41 @@
 <title>Flight demos · SceneVLA</title>
 <meta name="description" content="SceneVLA simulation replays and physical flight recordings.">
 <meta name="theme-color" content="#fafaf7">
-<link rel="stylesheet" href="course.css?v=5">
-<script defer src="course.js?v=5"></script>
+<link rel="stylesheet" href="course.css?v=6">
+<script defer src="course.js?v=6"></script>
 </head>
 <body class="gallery" id="top">
 <header><div class="wrap topbar"><a href="./" class="brand">SceneVLA</a><a class="compare" href="./#materials">← Back to report</a></div></header>
 <main class="wrap paper">
 <section id="simulation">
 <h1>Flight demos</h1>
+<a href="#physical">Jump to physical flights ↓</a>
 <h2>Simulation</h2>
 <p>In the side-by-side comparisons, DroneVLN flies on the left and Astra on the right. Each pair starts from the same pose.</p>
 <div class="replays">
 <figure class=""><video controls playsinline preload="metadata" src="../assets/media/original-gate-comparison.mp4#t=0.15" aria-label="Original course · Gate passage"></video><figcaption>Original course · Gate passage</figcaption></figure>
 <figure class=""><video controls playsinline preload="metadata" src="../assets/media/warehouse-gate-comparison.mp4#t=0.15" aria-label="Blue mat start · Gate 2 to the dinosaur"></video><figcaption>Blue mat start · Gate 2 to the dinosaur</figcaption></figure>
-
+<figure class=""><video controls playsinline preload="metadata" src="replays/approach_dog.mp4#t=0.15" aria-label="Approach the corgi"></video><figcaption>Approach the corgi</figcaption></figure>
+<figure class=""><video controls playsinline preload="metadata" src="replays/observe_above.mp4#t=0.15" aria-label="Look down at the corgi"></video><figcaption>Look down at the corgi</figcaption></figure>
+<figure class=""><video controls playsinline preload="metadata" src="replays/find_dog.mp4#t=0.15" aria-label="Turn to find the corgi"></video><figcaption>Turn to find the corgi</figcaption></figure>
+<figure class=""><video controls playsinline preload="metadata" src="replays/gate_1_lower_to_dog.mp4#t=0.15" aria-label="Pass through gate 1 and face the corgi"></video><figcaption>Pass through gate 1 and face the corgi</figcaption></figure>
+<figure class=""><video controls playsinline preload="metadata" src="replays/offset_gate_1_lower_to_dog.mp4#t=0.15" aria-label="Repeat the corgi task from an offset start"></video><figcaption>Repeat the corgi task from an offset start</figcaption></figure>
+<figure class=""><video controls playsinline preload="metadata" src="replays/gate_1_upper.mp4#t=0.15" aria-label="Fly through gate 1’s upper opening"></video><figcaption>Fly through gate 1’s upper opening</figcaption></figure>
+<figure class=""><video controls playsinline preload="metadata" src="replays/gate_1_upper_to_dinosaur.mp4#t=0.15" aria-label="Pass through gate 1 and face the dinosaur"></video><figcaption>Pass through gate 1 and face the dinosaur</figcaption></figure>
+<figure class=""><video controls playsinline preload="metadata" src="replays/gate_2_left.mp4#t=0.15" aria-label="Fly through gate 2’s left opening"></video><figcaption>Fly through gate 2’s left opening</figcaption></figure>
+<figure class=""><video controls playsinline preload="metadata" src="replays/gate_2_right.mp4#t=0.15" aria-label="Fly through gate 2’s right opening"></video><figcaption>Fly through gate 2’s right opening</figcaption></figure>
+<figure class=""><video controls playsinline preload="metadata" src="replays/gate_2_right_to_dinosaur.mp4#t=0.15" aria-label="Pass through gate 2 and face the dinosaur"></video><figcaption>Pass through gate 2 and face the dinosaur</figcaption></figure>
 </div>
-<p><a href="https://github.com/timothyypark/isaac_drone_vla/tree/4bae68be0d071bf491e35f40e30326992bbc2903/docs/vla/evidence/warehouse_photo_layout/videos-30fps">11 more flight comparisons (repository access required) ↗</a></p>
+
 <h3>Onboard and external views</h3>
 <div class="replays">
 <figure class=""><video controls playsinline preload="metadata" src="../assets/media/warehouse-dronevln.mp4#t=0.15" aria-label="DroneVLN · Gate 2 to the dinosaur"></video><figcaption>DroneVLN · Gate 2 to the dinosaur</figcaption></figure>
 <figure class=""><video controls playsinline preload="metadata" src="../assets/media/warehouse-astra.mp4#t=0.15" aria-label="Astra · Gate 2 to the dinosaur"></video><figcaption>Astra · Gate 2 to the dinosaur</figcaption></figure>
+</div>
+<h3>Human and generated flights</h3>
+<div class="recordings">
+<figure class="recording"><iframe src="https://drive.google.com/file/d/1357DBbvHwQy8JtFQAZbzE3IFBIORK3wb/preview" title="Human pilot · Double gate" width="640" height="360" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Human pilot · Double gate</figcaption></figure>
+<figure class="recording"><iframe src="https://drive.google.com/file/d/1jDDPyTvwuDGyhxh8YsLOvZB1ybtsjel0/preview" title="Generated flight · Gate and corgi" width="640" height="360" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Generated flight · Gate and corgi</figcaption></figure>
 </div>
 <h3>Warehouse reconstruction</h3>
 <div class="replays">
@@ -35,13 +50,20 @@
 </div>
 </section>
 <section id="physical"><h2>Physical flights</h2>
-<p>Playback requires access to the original Drive files.</p>
+<h3>Warehouse commands</h3>
 <div class="recordings">
-<figure class="recording"><a class="load" href="https://drive.google.com/file/d/1OEbMOWjQJOpbTKgOmID9JVNi4WJnTwTN/preview" aria-label="Load video: Physical flight setup"><span aria-hidden="true">▶</span> Load video</a><figcaption><strong>Physical flight setup</strong><a href="https://drive.google.com/file/d/1OEbMOWjQJOpbTKgOmID9JVNi4WJnTwTN/view" aria-label="Open in Drive: Physical flight setup">Drive ↗</a></figcaption></figure>
-<figure class="recording"><a class="load" href="https://drive.google.com/file/d/1gp6heJ2g6uz5yt9wip6zX7tGhRwcJ3D-/preview" aria-label="Load video: Pilot intervention · Recording 1"><span aria-hidden="true">▶</span> Load video</a><figcaption><strong>Pilot intervention · Recording 1</strong><a href="https://drive.google.com/file/d/1gp6heJ2g6uz5yt9wip6zX7tGhRwcJ3D-/view" aria-label="Open in Drive: Pilot intervention · Recording 1">Drive ↗</a></figcaption></figure>
-<figure class="recording"><a class="load" href="https://drive.google.com/file/d/1f77emdpDfRAr67xMA6CKLkh8QUi2cqgw/preview" aria-label="Load video: Pilot intervention · Recording 2"><span aria-hidden="true">▶</span> Load video</a><figcaption><strong>Pilot intervention · Recording 2</strong><a href="https://drive.google.com/file/d/1f77emdpDfRAr67xMA6CKLkh8QUi2cqgw/view" aria-label="Open in Drive: Pilot intervention · Recording 2">Drive ↗</a></figcaption></figure>
+<figure class="recording"><iframe src="https://drive.google.com/file/d/1ck7ZKCDHL1EgU4ytOcMfp814lKGn4aDY/preview" title="Fly through gate 2 and face the dinosaur" width="640" height="360" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Fly through gate 2 and face the dinosaur</figcaption></figure>
+<figure class="recording"><iframe src="https://drive.google.com/file/d/17Qxg-39yfD2StWuNkdKeiCEaZ9Jb0F8_/preview" title="Fly over gate 2 toward the dinosaur" width="640" height="360" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Fly over gate 2 toward the dinosaur</figcaption></figure>
+<figure class="recording"><iframe src="https://drive.google.com/file/d/13b0VLhe1WIhrjFXKvibFskxM0tajkJda/preview" title="Fly over gate 2 and land on the shelf" width="640" height="360" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Fly over gate 2 and land on the shelf</figcaption></figure>
+<figure class="recording"><iframe src="https://drive.google.com/file/d/1_AsjWJ3NOgOdffLNbxXpA43WKlgwNm-T/preview" title="Land on the blue home mat" width="640" height="360" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Land on the blue home mat</figcaption></figure>
 </div>
-<p><a href="./#flights">Watch the four task demonstrations in the report ↗</a></p>
+<h3>Additional footage and motion capture</h3>
+<div class="recordings">
+<figure class="recording"><iframe src="https://drive.google.com/file/d/1nZlUoUmAsyEbBzVbX9yt5BMuXaD-_OZb/preview" title="Another approach to gate 2 from the mat" width="640" height="360" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Another approach to gate 2 from the mat</figcaption></figure>
+<figure class="recording"><iframe src="https://drive.google.com/file/d/16ndn1qbN51dv-jR19bCM1lxVYWEXCRoc/preview" title="Inside the warehouse test area" width="640" height="360" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Inside the warehouse test area</figcaption></figure>
+<figure class="recording"><iframe src="https://drive.google.com/file/d/1VuGlxFpoJaStbaYHeA7B86HZ_AVrT9Qt/preview" title="Motion capture · Recording 1" width="640" height="360" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Motion capture · Recording 1</figcaption></figure>
+<figure class="recording"><iframe src="https://drive.google.com/file/d/1Bm1G3amTup4h5GnTpJcow5wkGKHKAzJ8/preview" title="Motion capture · Recording 2" width="640" height="360" allow="autoplay; fullscreen" loading="lazy" allowfullscreen></iframe><figcaption>Motion capture · Recording 2</figcaption></figure>
+</div>
 </section></main>
 <footer><div class="wrap"><a href="./">← SceneVLA report</a><a href="#top">Back to top ↑</a></div></footer>
 </body></html>
