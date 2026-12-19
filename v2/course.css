@@ -192,3 +192,16 @@ footer{font-size:12px}
 .paired{grid-template-columns:1fr}
 .partner{gap:6px}
 }
+
+.tours{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tours figcaption,.sim-pair figcaption,.route-example figcaption{font-size:14px;color:var(--ink);font-weight:500;margin-top:10px}
+.sim-pair{align-items:start}
+.sim-pair figure,#command .sim-pair figure{margin:0;min-width:0}
+.wide-view iframe,.sim-pair video{aspect-ratio:1280/438;min-height:168px}
+.route-example{max-width:890px;margin-top:24px}
+.route-example a{display:inline-block;font-size:14px;margin-top:6px}
+.gallery h4{font-size:18px;margin-top:24px}
+.gallery h4+.recordings{margin-top:12px}
+.gallery #simulation>h2{margin-top:28px}
+@media(max-width:940px){.tours{grid-template-columns:1fr;max-width:640px}.sim-pair:has(.wide-view){grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.sim-pair video,.wide-view iframe{min-height:150px}}
