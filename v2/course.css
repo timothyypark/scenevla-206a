@@ -2,18 +2,17 @@
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.58 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--blue);text-underline-offset:.22em;text-decoration-thickness:1px}a:hover{text-decoration:underline}
-input{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #e17839;outline-offset:4px}
 .skip{position:fixed;top:-8em;padding:10px;background:white;z-index:9}.skip:focus{top:8px}
 .wrap{width:min(89%,1250px);margin:auto}
 header{position:sticky;top:0;background:#fafaf7f7;backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid var(--line)}
-.topbar,.brand,nav,.authors,figcaption,footer .wrap,.links,.tasks a,.key,.controltop{display:flex;align-items:center}
+.topbar,.brand,nav,.authors,figcaption,footer .wrap,.links,.controltop{display:flex;align-items:center}
 .topbar{height:76px;gap:30px;justify-content:space-between}
-.topbar a,.links a,.tasks a,footer a{text-decoration:none}
+.topbar a,.links a,footer a{text-decoration:none}
 .brand{font-size:21px;font-weight:730;letter-spacing:-.6px;gap:9px;color:var(--ink)}
 .brand svg{color:var(--blue)}nav{gap:clamp(12px,1.5vw,24px)}
 nav a,.compare{white-space:nowrap;color:var(--grey);font-size:14px;font-weight:520}
-nav a:hover,nav [aria-current],.compare:hover,.links a:hover,.tasks a:hover{color:var(--blue)}
+nav a:hover,nav [aria-current],.compare:hover,.links a:hover{color:var(--blue)}
 .compare{border-radius:7px;padding:7px 13px;border:1px solid #c2cad4;background:none;color:var(--ink);white-space:nowrap}
 .hero,.split,.paired,.loops{display:grid;align-items:center;gap:clamp(36px,5vw,78px);grid-template-columns:1.12fr 1fr}
 .hero{grid-template-columns:1fr 1fr;gap:clamp(24px,4.2vw,62px);padding:clamp(32px,3.5vw,56px) 0}
@@ -22,7 +21,7 @@ nav a:hover,nav [aria-current],.compare:hover,.links a:hover,.tasks a:hover{colo
 h1,h2,h3,h4,p,figure,ul,dl{margin:0}
 h1,h2,h3,h4{font-weight:650;line-height:1.1;text-wrap:balance;letter-spacing:-.035em}
 h1{font-size:clamp(70px,7.3vw,106px);letter-spacing:-.043em;margin:16px 0 24px;line-height:.99}
-h1 span,.big span{color:var(--blue)}
+h1 span{color:var(--blue)}
 p{color:var(--grey);max-width:76ch;margin-top:15px;text-wrap:pretty}
 strong,b{color:var(--ink)}
 .lead .subtitle{font-size:clamp(20px,1.9vw,28px);line-height:1.28;max-width:31ch;letter-spacing:-.02em;text-wrap:balance;margin-top:14px}
@@ -74,17 +73,12 @@ dd{margin:3px 0 15px;color:var(--grey)}
 dd:last-child{margin-bottom:0}
 #design dl{display:grid;grid-template-columns:1fr 3fr;gap:14px 30px}
 #design dd{margin:0}
-#cameras>p+a{display:inline-block;margin-top:12px}
 #training img,#ros img{max-width:820px;margin:24px auto 0}
 #ros img{max-width:640px}
 .hardware,.example{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:36px;margin:20px 0 0}
 .hardware .rosgraph,.hardware dl,.example p,.example pre{margin:0}
 .example pre{min-width:0}
 .hardware dl{font-size:16px}
-#materials .code{table-layout:fixed}
-#materials .code th:first-child{width:26%}
-#materials .code th:last-child{width:38%}
-#materials .code a{overflow-wrap:anywhere}
 article{padding:36px 0;border-bottom:1px solid var(--line)}
 #implementation{padding-bottom:12px}#implementation h2{margin-bottom:0}
 article:last-child{border:none}
@@ -92,16 +86,6 @@ article:last-child{border:none}
 .paired video{aspect-ratio:16/9}
 .eq{font:italic clamp(19px,1.55vw,23px)/1.65 Georgia,serif;color:#183d9b;margin:22px 0;border-left:2px solid #4269db;padding-left:18px;overflow-wrap:anywhere}
 .eq sub{font-size:65%}
-.interactive{padding:0 20px 22px}.interactive svg{max-height:275px}
-.key{justify-content:center;gap:16px;font-size:13px;margin:8px 0 15px}
-.key span:first-child{color:#224abc}.key span:nth-child(2){color:#a44018}
-.interactive label{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:15px;font-size:14px;font-weight:600}
-input{width:100%;accent-color:var(--blue);margin:14px 0}
-.reading{font:13px/1.5 var(--mono);text-align:center}
-.bar{display:flex;color:white;margin:24px 0;border-radius:8px;overflow:hidden}
-.bar span{width:59.8%;background:#254ec8;padding:13px 20px;font-size:26px;font-weight:600}
-.bar span+span{width:40.2%;background:#263650}
-.bar small{font-size:15px;font-weight:450;margin-left:6px}
 .control{background:#132441;color:#fff;border-radius:12px;margin-bottom:8px}
 .controltop{grid-template-columns:1fr auto 1fr auto 1fr auto;text-align:center;padding:0 0 24px;font-size:16px}
 .controltop b{color:white;font-weight:500}
@@ -115,12 +99,10 @@ input{width:100%;accent-color:var(--blue);margin:14px 0}
 .loops>div{border-top:1px solid var(--line);padding:23px 0;align-self:stretch;align-content:center}
 .loops p{font-size:16px;margin-top:6px}.loops .eq{border-left:none;margin:0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;margin:10px 0 0;overflow:auto;background:#142342;color:#eef4ff;font:14px/1.65 var(--mono);border-radius:7px}
-#command figure,#results figure,.tasks,.criteria{margin-top:24px}
-.tasks a{border-top:1px solid var(--line);padding:15px 0;justify-content:space-between;gap:14px;color:var(--ink);font-weight:500}
-.tasks a:last-child{border-bottom:1px solid var(--line)}.tasks span{color:var(--blue);font-size:14px;white-space:nowrap}
+#command figure,#results figure,.criteria{margin-top:24px}
 .findings{margin-top:36px;align-items:start;padding-block:34px;border-block:1px solid var(--line)}
-.findings h3{font-size:23px}.findings p{font-size:16px}.big{font-size:clamp(36px,3.85vw,56px);letter-spacing:-.06em;padding:21px 0 6px;font-weight:600;line-height:1}
-.big em{font:normal 25px Georgia,serif}.source{display:inline-block;margin-top:9px}
+.findings h3{font-size:23px}.findings p{font-size:16px}
+a.source{display:inline-block;margin-top:9px}
 .criteria td:nth-child(2){color:#244fc1;font-weight:550}
 .criteria th{width:24%}.criteria th:nth-child(2){width:22%}
 .links{flex-wrap:wrap;gap:12px 20px;font-size:15px;margin-top:21px}.links a:hover{text-decoration:underline}
@@ -153,9 +135,6 @@ nav a{font-size:13px}
 .hardware,.example{grid-template-columns:minmax(0,1fr);gap:17px}
 #design dl{display:block}
 #design dd{margin:3px 0 15px}
-#materials .code{table-layout:auto}
-#materials .code th:first-child{width:28%}
-#materials .code th:last-child{width:36%}
 article h4{font-size:19px}.paired{grid-template-columns:1fr}
 .diagram,.control{padding:18px;margin-top:22px}.flow{grid-template-columns:1fr;gap:20px}
 .flow div{display:grid;grid-template-columns:1fr 1.25fr;padding:10px 12px;text-align:left;align-items:center;font-size:13px}
@@ -163,17 +142,39 @@ article h4{font-size:19px}.paired{grid-template-columns:1fr}
 .flow div:not(:last-child):after{right:50%;top:100%;transform:translateX(50%) rotate(90deg);height:20px;line-height:20px}
 .return{margin:0;font-size:13px}.controltop{gap:7px;font-size:13px;line-height:1.4;padding-bottom:17px}
 .controltop span{font-size:18px}.loops{gap:0}.loops .eq{border-top:none;padding:0 0 19px}.loops>div:not(.eq){padding:19px 0 12px}
-.bar span{padding:12px 14px;font-size:23px}.bar small{display:block;font-size:13px;margin:0}
 table{font-size:14px}th,td{padding:13px 6px}
-.criteria,.code{font-size:13px}.criteria th:first-child{width:27%}.criteria th:nth-child(2){width:26%}
+.criteria{font-size:13px}.criteria th:first-child{width:27%}.criteria th:nth-child(2){width:26%}
 .feature figcaption{font-size:12px}
-.interactive{padding-inline:12px}.reading{font-size:12px}footer{font-size:12px}
+footer{font-size:12px}
 .brand{font-size:18px;gap:6px}.brand svg{width:28px}.topbar{gap:9px}.compare{font-size:12px;padding:7px 10px}
 }
 @media(max-width:400px){.feature figcaption{display:grid;gap:5px}.eyebrow{letter-spacing:.03em}.controltop{font-size:12px}.compare{padding:6px 7px}}
-@media print{header,.compare,footer,input{display:none}section,article{padding:18px 0}body{font-size:11pt}.wrap{width:100%}figure,.loops>div,.bar,table,.diagram,.control{break-inside:avoid}*{print-color-adjust:exact}}
+@media print{header,.compare,footer{display:none}section,article{padding:18px 0}body{font-size:11pt}.wrap{width:100%}figure,.loops>div,table,.diagram,.control{break-inside:avoid}*{print-color-adjust:exact}}
 .rosgraph{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px auto 24px;max-width:630px}
 .rosgraph div{background:#eef3fb;display:grid;text-align:center;padding:12px;border:1px solid #d5def0;border-radius:7px;font-size:15px}
 .rosgraph div:nth-child(n+3){grid-column:1/-1}
 .rosgraph span{font-size:14px;color:var(--blue)}
 @media(max-width:760px){.controltop{grid-template-columns:1fr auto 1fr auto 1fr;gap:4px}.controltop span:last-child{display:none}.controltop b{font-size:12px}pre{font-size:12px;padding:13px}.loops .eq{line-height:1.55}.hero h1{letter-spacing:-.04em}}
+
+.limits{max-width:740px;margin:18px 0}
+#training figure{max-width:880px}
+#training img{margin:25px 0 0;max-width:100%}
+#training figcaption{max-width:82ch}
+.findings table{margin:16px 0 0}
+.findings th{width:36%}
+.findings td{white-space:nowrap}
+.recordings,.replays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:24px}
+#results .recordings figure,.recordings figure{margin:0}
+.recording .load,.recording iframe{display:flex;width:100%;aspect-ratio:16/9;align-items:center;justify-content:center;gap:12px;border-radius:10px;background:#152745;color:#fff;text-decoration:none;border:0}
+.recording .load{font-size:15px;font-weight:500}
+.recording .load span{display:grid;place-items:center;border-radius:50%;width:42px;height:42px;background:#315edb;font-size:16px;padding-left:3px}
+.recording .load:hover{background:#1a325c}
+.recording figcaption{align-items:baseline}
+.recording figcaption strong{font-size:15px}
+.gallery h1{font-size:clamp(36px,5vw,64px);margin:0 0 22px}
+.gallery .topbar{justify-content:space-between}
+.gallery h2{font-size:clamp(26px,3vw,36px)}
+.gallery .replays figcaption{font-size:15px}
+.gallery .replays video{aspect-ratio:1280/438}
+.gallery .single video{aspect-ratio:16/9}
+@media(max-width:760px){.recordings,.replays{grid-template-columns:minmax(0,1fr)}.gallery .topbar{padding-block:15px}.recording figcaption strong{font-size:14px}.recording figcaption{margin-top:8px}.findings th{width:auto}}
