@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SceneVLA — Language-guided drone flight · EECS 206A</title>
-<meta name="description" content="How a Berkeley robotics team used camera geometry, planning, dynamics and feedback control to fly a drone from a language command with Tensr.">
+<meta name="description" content="EECS 206A Group 42 project report on language-guided warehouse navigation in simulation and on a physical drone.">
 <meta name="theme-color" content="#fafaf7">
-<link rel="stylesheet" href="course.css?v=2">
+<link rel="stylesheet" href="course.css?v=3">
 <script defer src="course.js"></script>
 </head>
 <body id="top">
 <a class="skip" href="#introduction">Skip to report</a>
 <header><div class="wrap topbar">
 <a href="#top" class="brand" aria-label="SceneVLA home"><svg width="33" height="33" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true"><path d="M10 10L30 30M30 10L10 30"/><circle cx="10" cy="10" r="7"/><circle cx="30" cy="10" r="7"/><circle cx="30" cy="30" r="7"/><circle cx="10" cy="30" r="7"/><circle cx="20" cy="20" r="4" fill="currentColor"/></svg>SceneVLA</a>
-<nav id="nav" aria-label="Report"><a href="#introduction">Introduction</a><a href="#design">Design</a><a href="#implementation">Implementation</a><a href="#results">Results</a><a href="#conclusion">Conclusion</a><a href="#team">Team</a><a href="#materials">Materials</a></nav>
+<nav id="nav" aria-label="Report"><a href="#introduction">Introduction</a><a href="#design">Design</a><a href="#implementation">Implementation</a><a href="#results">Results</a><a href="#conclusion">Conclusion</a><a href="#team">Team</a><a href="#materials">Additional Materials</a></nav>
 <a class="compare" href="../">Original site ↗</a>
 <button class="menu" aria-controls="nav" aria-expanded="false" hidden>Menu</button>
 </div></header>
@@ -22,28 +22,23 @@
 <div class="lead">
 <div class="eyebrow">UC Berkeley &nbsp; / &nbsp; EECS 206A &nbsp; / &nbsp; Fall 2026</div>
 <h1>Scene<span>VLA</span></h1>
-<p class="headline">“Fly through gate 2, then look at the dinosaur.”</p>
-<p>Tensr wants warehouse drones to follow spoken delivery instructions. A language model can suggest where to go. We used geometry, planning, dynamics and feedback control to turn those suggestions into flight.</p>
-<div class="authors"><strong>Timothy Park &amp; Surya Suresh</strong><br>Group 42 · Industry project with Tensr</div>
+<p class="subtitle">Language-guided drone navigation in a warehouse</p>
+<div class="authors"><strong>Timothy Park &amp; Surya Suresh</strong><br>Group 42 · In collaboration with Tensr</div>
 </div>
 <figure class="feature">
 <div class="film">
 <video id="hero" muted playsinline controls loop preload="metadata" poster="../assets/media/onboard-view.jpg" src="../assets/media/warehouse-populated.mp4" aria-label="Simulated warehouse tour showing gates and landmarks"></video>
 </div>
-<figcaption><span><i></i> Simulation · Warehouse tour</span><a href="#flights">Physical demonstrations ↓</a></figcaption>
+<figcaption><span><i></i> Simulation · Warehouse tour</span></figcaption>
 </figure>
 </div>
-<div class="wrap topics"><strong>Course concepts</strong>
-<a href="#frames">Rotations &amp; frames</a><a href="#cameras">Cameras</a><a href="#planning">Path planning</a><a href="#dynamics">Dynamics</a><a href="#feedback">PID control</a><a href="#ros">ROS</a></div>
 <div class="wrap paper">
 <section id="introduction">
-<div class="kicker">Introduction</div>
+<h2>Introduction</h2>
 <div class="split">
-<div><h2>From warehouse floor to flight space</h2>
-<p>Congested aisles leave vertical space open for delivery, inventory and inspection. Tensr asked us to work on a vision-language-action model (VLA) and a scene graph that tells the drone where objects are.</p>
-<p>In our testbed, PVC gates represent racks, the corgi and dinosaur mark transfer stations, and the blue mat marks home.</p>
-<h3>What we built</h3>
-<ul class="check"><li>Reconstructed the warehouse in simulation.</li><li>Generated 1,256 qualified simulated flights.</li><li>Fine-tuned a VLA and compared it with GPT-6.2 Astra.</li><li>Flew a real drone from language commands with Astra.</li></ul></div>
+<div><p>Tensr is exploring how drones could use the space above congested warehouse aisles for delivery, inventory and inspection. Our task was to translate instructions such as “Fly through gate 2, then look at the dinosaur” into a sequence of waypoints.</p>
+<p>We reconstructed the testbed in simulation. PVC gates represented storage racks, the corgi and dinosaur marked transfer stations, and the blue mat marked home. A scene graph recorded their locations.</p>
+<p>We generated 1,256 simulated flights and trained a vision-language-action model (VLA) to predict waypoints. We compared it with GPT-6.2 Astra in simulation, then used Astra to fly the physical drone.</p></div>
 <figure><div class="map panel">
 <svg viewBox="0 0 440 324" role="img" aria-label="Top view of Scene 2, with the mat between the angled wide gate and the tall gate, and the dinosaur and corgi beyond.">
 <defs><pattern id="grid" width="33" height="33" patternUnits="userSpaceOnUse"><path d="M33 0H0V33" fill="none" stroke="#dfe4e9"/></pattern></defs>
@@ -56,27 +51,26 @@
 <path d="M30 277v-36m-5 5 5-5 5 5m-5 31h36m-5-5 5 5-5 5" stroke="#4f6177" fill="none" stroke-width="1.6"/><g font-size="13"><text x="27" y="233">y</text><text x="73" y="281">x</text></g>
 </svg></div><figcaption>Scene 2 · Plan view <a href="../assets/figures/launch-map.png">Launch map ↗</a></figcaption></figure>
 </div>
-<div class="questions"><a href="#cameras">Where is everything?</a><a href="#planning">Which path is safe?</a><a href="#dynamics">Can the drone fly it?</a><a href="#feedback">How does it stay on track?</a></div>
 </section>
 <section id="design">
-<div class="kicker">Design</div><h2>Where to go and how to get there</h2>
-<p class="intro">We set five goals for each flight. Follow the instruction, clear obstacles, respect the drone’s physical limits, hold a stable hover and fail safely.</p>
+<h2>Design</h2>
+<p class="intro">The drone had to follow the instruction, clear obstacles, stay within its motion limits, hover between commands and respond safely to failures.</p>
 <div class="diagram panel">
 <div class="flow"><div><small>5A · 6A/B</small><strong>Sense</strong>Image + pose</div><div><small>Frames · 0B–2B</small><strong>Plan</strong>Instruction + map</div><div><small>Planning · 10A</small><strong>Waypoints</strong>Position + yaw</div><div><small>Control · 11A–13A</small><strong>Track</strong>Tilt + throttle</div><div><small>Dynamics · 10B</small><strong>Fly</strong>Motors + airframe</div></div>
 <div class="return">↶ &nbsp; Measured state returns to the controller and planner</div>
 </div>
-<div class="split half"><div><h3>One waypoint interface</h3>
-<p>Both planners received images, pose, a known scene graph and an instruction in their respective formats. We passed their predictions to the same simulated controller. The real drone used a separate feedback controller with motion capture (MoCap).</p></div>
+<div class="split half"><div><h3>Planner and controller interfaces</h3>
+<p>Both planners used an image, the drone’s pose, a scene graph and an instruction. We used the same simulated controller for both. On hardware, a separate controller tracked Astra’s waypoints using motion capture (MoCap).</p></div>
 <table><thead><tr><th>Planner</th><th>Simulation</th><th>Hardware</th></tr></thead><tbody><tr><th>DroneVLN<small>Our fine-tuned VLA</small></th><td>Yes</td><td>No</td></tr><tr><th>GPT-6.2 Astra<small>Off the shelf</small></th><td>Yes</td><td>Yes</td></tr></tbody></table></div>
-<details><summary>How our design choices affected flight</summary>
+<details><summary>Design trade-offs</summary>
 <dl><dt>Hover during inference</dt><dd>Holding position reduces drift during long requests but costs flight time and energy. The simulator paused during inference.</dd>
 <dt>External localization</dt><dd>MoCap gave us precise feedback indoors. Its coverage limits where the system can operate.</dd>
 <dt>Known scene graph</dt><dd>Mapped landmarks remain available outside the image. Moving a rack can invalidate that map.</dd>
 <dt>Separate planning and control</dt><dd>A fast controller keeps stabilizing the drone while the planner computes. It can still track a poor target accurately. We did not measure long-term durability or energy savings.</dd></dl></details>
 </section>
-<section id="implementation"><div class="kicker">Implementation</div><h2>How we applied EECS 206A</h2>
-<article id="cameras"><div class="ref">Lectures 5A, 6A/B · Lab 6</div><h3>Rebuilding the warehouse</h3>
-<p>We learned how a pinhole camera projects world points into an image. We matched features across views and used a floor homography to locate the launch mat. Eight floor correspondences gave a <b>4.1 cm RMS</b> alignment residual.</p>
+<section id="implementation"><h2>Implementation</h2>
+<article id="cameras"><div class="ref">Lectures 5A, 6A/B · Lab 6</div><h3>Camera geometry and warehouse reconstruction</h3>
+<p>We applied the pinhole camera model from class to relate image features across views. A floor homography placed the launch mat in the warehouse map. Eight floor correspondences gave a <b>4.1 cm RMS</b> alignment residual.</p>
 <div class="paired">
 <figure><video controls playsinline muted preload="metadata" src="../assets/media/warehouse-bare.mp4#t=0.1" aria-label="Warehouse Gaussian splat before placing obstacles"></video><figcaption>Gaussian splats provide camera appearance.</figcaption></figure>
 <figure><video controls playsinline muted preload="metadata" src="../assets/media/warehouse-populated.mp4#t=0.1" aria-label="Warehouse after placing gates and landmarks"></video><figcaption>CAD gates supply physical collision geometry.</figcaption></figure>
@@ -85,8 +79,8 @@
 <div class="eq">λ p̃ = K [ R<sub>CW</sub> | t<sub>CW</sub> ] P̃<sub>W</sub></div>
 <p>The camera pose maps a world point into camera coordinates. Intrinsics K project it onto the image. SuperPoint and LightGlue produced 135, 180 and 349 inliers over three photo alignments, with median reprojection errors of 1.7–1.9 pixels at 1,000-pixel width. The warehouse perimeter fit had a separate 0.253 m RMS residual. The local mat fit describes only the floor registration.</p><a href="../assets/figures/placement-plan.png">Compare the photo estimates and simulated layout ↗</a></details></article>
 <article id="frames" class="split">
-<div><div class="ref">Lectures 0B–2B · Lab 3</div><h3>Putting everything in one frame</h3>
-<p>In Lab 3 we learned to compose rigid transformations. We used the drone’s pose and camera mount to place observations in the scene graph’s world frame.</p>
+<div><div class="ref">Lectures 0B–2B · Lab 3</div><h3>Coordinate frames</h3>
+<p>Using the rigid transformations from Lab 3, we composed the drone’s pose with the camera mount transform to express camera observations in the scene graph’s world frame.</p>
 <div class="eq">g<sub>WC</sub> = g<sub>WB</sub> g<sub>BC</sub><br>p<sub>W,i</sub> = p<sub>W,0</sub> + R<sub>z</sub>(ψ<sub>0</sub>) Δp<sub>h,i</sub></div>
 <p>We rotated all three predicted offsets by the starting yaw. Each starts from the same pose, with up aligned to world vertical.</p>
 <details><summary>From pose to training label</summary><p>A quaternion represents the full body rotation. We use its yaw alone for the heading frame and keep the full rotation for the camera transform. The inverse rotation gives the label.</p><div class="eq">Δp<sub>h,i</sub> = R<sub>z</sub>(−ψ<sub>0</sub>)(p<sub>W,i</sub> − p<sub>W,0</sub>)<br>Δψ<sub>i</sub> = wrap(ψ<sub>i</sub> − ψ<sub>0</sub>)</div></details></div>
@@ -105,8 +99,8 @@
 <div class="reading" id="offset">1 m forward → (0.82, 0.57) m in world XY</div></figure>
 </article>
 <article id="planning" class="split">
-<div><div class="ref">Lecture 10A · HW8</div><h3>Planning a path through the gate</h3>
-<p>HW8 taught us to expand obstacles by the robot’s radius. Our first generator checked the space swept by a sphere around the camera along straight segments, then tried A* on 10 cm and 5 cm grids if blocked. We used quintic timing to limit speed, acceleration and jerk.</p>
+<div><div class="ref">Lecture 10A · HW8</div><h3>Path planning and gate clearance</h3>
+<p>We applied the obstacle inflation method from HW8. Our first generator checked a spherical camera envelope along straight segments. If a segment was blocked, it searched 10 cm and then 5 cm grids with A*. We used quintic timing to limit speed, acceleration and jerk.</p>
 <p>For Scene 2 we checked the full vehicle envelope. A 1.169 m opening and a 0.337 m radius leave about <b>25 cm on either side</b> at the center.</p>
 <div class="eq">1.169 / 2 − 0.337 = 0.2475 m</div>
 <details><summary>From path to timed trajectory</summary><p>For normalized time u, the initial timing profile was 10u³ − 15u⁴ + 6u⁵. The later continuous generator preserved position, velocity and acceleration between segments. Online, we used PCHIP and cubic Hermite interpolation with continuous velocity. We checked references against 1.25 m/s, 4 m/s² and 1.5 rad/s yaw rate. Acceleration can jump at knots.</p></details></div>
@@ -122,8 +116,8 @@
 <figcaption>Illustrative path · Scene 2 clearance <a href="../assets/media/gate-colliders.png">Original gate colliders ↗</a></figcaption></figure>
 </article>
 <article id="dynamics" class="split">
-<div><div class="ref">Lectures 1A, 10B, 12A–13A</div><h3>Can the drone fly the path?</h3>
-<p>Newton–Euler dynamics explain how thrust, attitude and inertia limit acceleration. We tested timed paths with an upstream calibrated Archer B2 model. Its motors took time to respond, with 6 ms rising and 11 ms falling time constants.</p>
+<div><div class="ref">Lectures 1A, 10B, 12A–13A</div><h3>Vehicle dynamics</h3>
+<p>We used Newton–Euler dynamics to test whether the simulated Archer B2 could track each timed path. The calibrated model included first-order motor response with time constants of 6 ms for increasing thrust and 11 ms for decreasing thrust.</p>
 <div class="eq">m v̇ = m g<sub>W</sub> + R f<sub>B</sub> + f<sub>drag</sub><br>J ω̇ + ω × (J ω) = τ<br>Ṫ = (T<sub>cmd</sub> − T) / τ<sub>m</sub></div>
 <details><summary>Rotation update and simulator parameters</summary><p>The matrix exponential advances orientation under constant body angular velocity over a short interval.</p><div class="eq">R<sub>k+1</sub> = R<sub>k</sub> exp([ω<sub>k</sub>]× Δt)</div><p>The upstream vehicle mass was 1.625 kg with principal inertias of 0.00829, 0.00966 and 0.01793 kg·m². Isaac Sim and Isaac Lab provided the environment, with geometric control and Betaflight software-in-the-loop. These calibration values apply to the simulation. We have yet to measure the model’s accuracy against the demonstration drone.</p></details></div>
 <figure><div class="panel"><svg viewBox="0 0 410 280" role="img" aria-label="Side view of the drone tilted right, with thrust pointing up and right, gravity down and drag left">
@@ -135,17 +129,17 @@
 <g font-size="15" font-weight="600"><text x="253" y="40" fill="#2454d8">Thrust</text><text x="217" y="244" fill="#b34c22">Weight</text><text x="41" y="164" fill="#405674">Drag</text></g></svg></div><figcaption>Tilting the drone directs part of its thrust forward.</figcaption></figure>
 </article>
 <article id="training"><div class="ref">Planning + dynamics · Lectures 10A and 10B</div>
-<h3>Why we replaced our first 1,000 paths</h3>
-<p>We applied two tests from class. Did the drone fit, and could it follow the reference? <b>Zero paths passed both unchanged.</b> Slowing down could fix excessive acceleration. It could never widen a gate.</p>
+<h3>Training flight generation</h3>
+<p>All 1,000 initial paths failed a clearance or motion check. The 598 paths with insufficient clearance required rerouting. We could address excessive speed or acceleration on the remaining 402 by changing the timing.</p>
 <div class="bar" aria-label="598 clearance failures and 402 motion-limit failures"><span>598 <small>Clearance</small></span><span>402 <small>Motion limits</small></span></div>
-<p>We flew replacements through a simulated controller before rendering images. The first 1,000 replacements passed <b>3,000 CPU stress trials</b>. We then used 24 pilot flights to design smoother transitions for another 256 flights.</p>
+<p>We tested each replacement with the simulated controller before rendering images. The 1,000 replacements passed <b>3,000 CPU stress trials</b>. We used 24 pilot demonstrations to design smoother transitions for another 256 simulated flights.</p>
 <details><summary>Stress conditions and pilot data</summary><p>Each candidate faced nominal conditions, a 4% mass increase with a start offset, and a 5% reduction in roll and pitch authority with an offset. We also checked passage order, camera framing and terminal hover in recorded flights.</p><img src="../assets/figures/flight-controls.png" loading="lazy" alt="Analysis of pilot stick commands and gate crossing speeds used to inform continuous trajectory generation"></details>
 </article>
-<article id="learning"><div class="ref">Beyond the course · Model training</div>
-<h3>Learning the next three waypoints</h3>
+<article id="learning"><div class="ref">Beyond the course</div>
+<h3>VLA training</h3>
 <p>Our two releases supplied 150,738 training windows. We fine-tuned DroneVLN, based on OpenVLA-Mini, for about 15 hours. Given an image, pose, scene graph and instruction, it predicts 12 tokens encoding forward, left, up and relative yaw at 0.5, 1.0 and 1.5 seconds.</p></article>
-<article id="feedback"><div class="ref">Lectures 11A–13A · HW9 · Lab 7</div><h3>Controlling the real drone</h3>
-<p>We worked with Mingliang from Tensr on the drone’s onboard Jetson. We used the feedback loops from class to hold the drone in place while Astra planned, then track each waypoint at <b>50 Hz</b>.</p>
+<article id="feedback"><div class="ref">Lectures 11A–13A · HW9 · Lab 7</div><h3>Physical flight controller</h3>
+<p>We implemented a <b>50 Hz</b> feedback controller with Mingliang from Tensr on the onboard Jetson. It maintained hover during inference and tracked each waypoint once Astra returned a plan.</p>
 <div class="control">
 <div class="controltop"><b>Hover and observe</b><span>→</span><b>Astra plans</b><span>→</span><b>Fly each waypoint</b><span>↺</span></div>
 <div class="flow"><div><strong>MoCap</strong>Pose</div><div class="active" id="posBlock"><strong>Position</strong>Tilt + throttle</div><div id="attBlock"><strong>Attitude</strong>Body rates</div><div><strong>Betaflight</strong>Rate control</div><div><strong>Motors</strong>Thrust</div></div>
@@ -153,13 +147,13 @@
 </div>
 <div class="controlsource"><a href="https://docs.google.com/presentation/d/13ThglTalSkOelx-kBhEtQpiBii_QRYM6Gxd7yET_q9Q/preview?slide=id.hdf4a1951696ffc8_0_422">Controller diagram adapted from slide 18 ↗</a></div>
 <div class="loops">
-<div><h4>Position</h4><p>In Lab 7 we studied feedback. We used proportional and derivative terms to turn horizontal position error into desired acceleration, then tilt.</p></div>
+<div><h4>Position</h4><p>We applied PD control from Lab 7 to compute the desired acceleration from horizontal position and velocity errors. This acceleration set the tilt angle.</p></div>
 <div class="eq">a<sub>d</sub> = k<sub>p</sub> e + k<sub>d</sub> ė<br>θ<sub>d</sub> = atan(a<sub>d</sub> / g)</div>
 <div><h4>Height</h4><p>Lecture 12A’s integral action with PD helped us correct persistent height error. Hover throttle balances weight, and PID supplies the correction.</p></div>
 <div class="eq">u = u<sub>hover</sub> + k<sub>p</sub> e<sub>z</sub> + k<sub>i</sub> ∫ e<sub>z</sub> dt + k<sub>d</sub> ė<sub>z</sub></div>
 <div><h4>Attitude</h4><p>We converted tilt error into a body-rate command. With ideal rate tracking and fixed desired tilt, the error decays as a first-order system.</p></div>
 <div class="eq">ω<sub>d</sub> = k<sub>θ</sub> (θ<sub>d</sub> − θ)<br>ė<sub>θ</sub> = −k<sub>θ</sub> e<sub>θ</sub></div>
-<div><h4>HW9 on hardware</h4><p>We estimated velocity by finite differences and filtered it at 5 Hz. Saturation bounded the commands. Anti-windup limited integral buildup when a command hit its limit.</p></div>
+<div><h4>Velocity estimation and limits</h4><p>As in HW9, we estimated velocity by finite differences and filtered it at 5 Hz. Saturation bounded the commands. Anti-windup limited integral buildup when a command hit its limit.</p></div>
 <div class="eq">v<sub>k</sub> ≈ (p<sub>k</sub> − p<sub>k−1</sub>) / Δt<br>v̂<sub>k</sub> = v̂<sub>k−1</sub> + α(v<sub>k</sub> − v̂<sub>k−1</sub>)</div>
 </div>
 <details><summary>How the second-order prediction follows from PD</summary><p>For a fixed target r and position x, e = r − x. If the vehicle follows the acceleration command exactly, then ë = −a<sub>d</sub>. Substituting the PD equation yields the characteristic polynomial below.</p>
@@ -171,7 +165,7 @@ filtered += alpha * (velocity - filtered)
 accel = kp * error - kd * filtered
 tilt = atan(accel / gravity)</code></pre></details>
 </article>
-<article id="ros"><div class="ref">Labs 1–2 · ROS</div><h3>Keeping control active during planning</h3>
+<article id="ros"><div class="ref">Labs 1–2 · ROS</div><h3>ROS integration and safety</h3>
 <p>We used ROS nodes and topics from our first labs to separate slower waypoint requests from the control loop. Every 20 ms, the safety supervisor checked the geofence, MoCap availability, watchdog and pilot override. We configured the drone to land if it lost MoCap.</p>
 <details><summary>Hardware and software connections</summary>
 <div class="rosgraph"><div><strong>Astra</strong><span>Waypoints ↓</span></div><div><strong>MoCap</strong><span>Measured pose ↓</span></div><div><strong>Jetson controller · 50 Hz</strong><span>Body rates and throttle ↓</span></div><div><strong>Betaflight → Motors</strong></div></div>
@@ -180,20 +174,20 @@ tilt = atan(accel / gravity)</code></pre></details>
 <dt>Testbed</dt><dd>Stacked PVC gates, warehouse shelving, landmarks and a blue landing mat define the tasks. The original simulated gate measures 1.2192 × 0.600 × 2.398 m and uses 21 collision shapes.</dd></dl>
 <img src="../assets/media/gate-colliders.png" loading="lazy" alt="Original stacked PVC gate with its simulated collision shapes outlined in cyan"></details>
 </article>
-<article id="command"><div class="ref">One command, start to finish</div><h3>“Fly through gate 2, then look at the dinosaur.”</h3>
-<p>The scene graph locates both targets, even when the dinosaur is out of view. Astra uses the camera image and pose to choose waypoints. We express the targets in a common frame. The controller tracks them using MoCap, then holds position for a new observation. To finish, the drone must clear the opening, turn toward the dinosaur and stop with it in view.</p>
+<article id="command"><h3>Gate 2 flight example</h3>
+<p>The scene graph supplied the locations of gate 2 and the dinosaur even when the dinosaur was out of view. Astra chose waypoints from the current image, pose and map. The drone had to clear gate 2, turn toward the dinosaur and stop with it in view.</p>
 <figure><video controls playsinline preload="metadata" src="../assets/media/warehouse-astra.mp4#t=0.15" aria-label="Simulated Astra gate-to-dinosaur task with onboard and world views"></video><figcaption>Astra · Simulated gate passage and final view <a href="#flights">Physical task ↓</a></figcaption></figure>
 </article></section>
-<section id="results"><div class="kicker">Results</div><h2>What happened in flight?</h2>
+<section id="results"><h2>Results</h2>
 <h3 id="flights">Physical demonstrations</h3>
-<p>We flew four tasks with Astra and PID. The presentation documents these demonstrations and a pilot intervention. The recordings require separate access, and the demonstrations do not establish a success rate.</p>
+<p>We demonstrated four tasks with Astra and PID. These demonstrations do not establish a success rate. Video playback requires separate access.</p>
 <div class="tasks">
 <a href="https://docs.google.com/presentation/d/13ThglTalSkOelx-kBhEtQpiBii_QRYM6Gxd7yET_q9Q/preview?slide=id.hdf4a1951696ffc8_0_433">Fly through gate 2, then face the dinosaur.<span>Slide 20 ↗</span></a>
 <a href="https://docs.google.com/presentation/d/13ThglTalSkOelx-kBhEtQpiBii_QRYM6Gxd7yET_q9Q/preview?slide=id.hdf4a1951696ffc8_0_438">Fly over gate 2 toward the dinosaur.<span>Slide 21 ↗</span></a>
 <a href="https://docs.google.com/presentation/d/13ThglTalSkOelx-kBhEtQpiBii_QRYM6Gxd7yET_q9Q/preview?slide=id.hdf4a1951696ffc8_0_443">Fly over gate 2 and land on the shelf.<span>Slide 22 ↗</span></a>
 <a href="https://docs.google.com/presentation/d/13ThglTalSkOelx-kBhEtQpiBii_QRYM6Gxd7yET_q9Q/preview?slide=id.hdf4a1951696ffc8_0_448">Land at home on the blue mat.<span>Slide 23 ↗</span></a>
 </div>
-<h3>Controller response</h3><p>Our second-order model predicts how position error should settle. Testing that prediction requires the flight gains and a time-aligned recording of commanded and measured position.</p>
+<h3>Controller response</h3><p>The second-order model predicts how position error settles. We have no measured step response for comparison.</p>
 <div class="split half findings">
 <div><h3>Simulated flight duration</h3><div class="big">85.6 <em>s</em> <span>→</span> 41.3 <em>s</em></div>
 <p>Across 16 matched starts, carrying velocity and acceleration through intermediate targets cut median simulated duration by 52%. Nearly stationary transit fell from 31.40 to 1.88 seconds.</p></div>
@@ -202,13 +196,13 @@ tilt = atan(accel / gravity)</code></pre></details>
 <p>Our VLA finished one fewer task in Scene 1. Training with a single gate layout may explain why it struggled in Scene 2.</p>
 <a class="source" href="https://docs.google.com/presentation/d/13ThglTalSkOelx-kBhEtQpiBii_QRYM6Gxd7yET_q9Q/preview?slide=id.hdf4a1951696ffc8_0_405">Presentation results · Slide 16 ↗</a></div>
 </div>
-<h3>Where did flight break down?</h3>
+<h3>Failure analysis</h3>
 <p>In a separate simulation replay, both planners issued 16 accepted proposals. DroneVLN made too little forward progress to clear the opening. Astra finished. A progress check could flag repeated short moves and trigger replanning.</p>
 <figure><video controls playsinline preload="metadata" src="../assets/media/warehouse-gate-comparison.mp4#t=0.2" aria-label="Simulated M11 flight, DroneVLN on the left and Astra on the right"></video><figcaption>DroneVLN (left) and Astra (right) · M11, separate simulation replay</figcaption></figure>
 <p>On hardware, a pilot intervened. Matching the control log to the <a href="https://docs.google.com/presentation/d/13ThglTalSkOelx-kBhEtQpiBii_QRYM6Gxd7yET_q9Q/preview?slide=id.hdf4a1951696ffc8_0_453">intervention footage ↗</a> would help isolate the cause.</p>
 </section>
-<section id="conclusion"><div class="kicker">Conclusion</div><h2>Did we meet our goals?</h2>
-<p class="intro">The first 1,000 paths showed why we needed both clearance and dynamics checks. The gate replay exposed a second problem. Even when the controller could track every proposed motion, the drone could still fall short of the goal.</p>
+<section id="conclusion"><h2>Conclusion</h2>
+<p>The trajectory checks established which paths the drone could follow. We evaluated task completion separately because a sequence of feasible waypoints could still miss the requested gate.</p>
 <table class="criteria"><thead><tr><th>Criterion</th><th>Assessment</th><th>Evidence</th></tr></thead><tbody>
 <tr><th>Follow instructions</th><td>Partly met</td><td>Completion depended on the planner and layout.</td></tr>
 <tr><th>Clear obstacles</th><td>Partly met</td><td>We qualified training routes. Online proposals still missed gates.</td></tr>
@@ -216,12 +210,12 @@ tilt = atan(accel / gravity)</code></pre></details>
 <tr><th>Hold hover</th><td>Demonstrated</td><td>The real drone held position during inference. Drift remains unmeasured.</td></tr>
 <tr><th>Fail safely</th><td>Partly tested</td><td>Pilot intervention was documented. Full fault coverage is unverified.</td></tr>
 </tbody></table>
-<p>Slow inference interrupted flight, and our VLA has only flown in simulation. To close the transfer gap, we would train across layouts and compare matched physical and simulated responses. Next steps for warehouse deployment with Tensr include onboard localization, live scene graphs and collision checks before execution.</p></section>
-<section id="team"><div class="kicker">Team</div><h2>UC Berkeley × Tensr</h2>
-<h3>Timothy Park &amp; Surya Suresh</h3><p>As EECS 206A Group 42, we reconstructed the scene, generated training flights, trained and evaluated the waypoint model, and integrated language-guided flight with Tensr. Mingliang worked with us on the Jetson controller.</p>
+<p>Inference delays required hovering. We tested DroneVLN only in simulation, with a fixed map. Future work includes training across layouts, comparing simulated and physical responses, replacing MoCap with onboard localization, updating the scene graph during flight and checking proposed paths for collisions.</p></section>
+<section id="team"><h2>Team</h2>
+<h3>Timothy Park &amp; Surya Suresh</h3><p>We developed SceneVLA for EECS 206A in collaboration with Tensr. Mingliang worked with us on the Jetson controller.</p>
 <p>We built on AI-GP infrastructure, Alex’s Archer B2 calibration, Ben’s pilot flights, OpenVLA-Mini and Betaflight. We also thank Eric, CK, Miller, Grant and Kevin.</p></section>
-<section id="materials"><div class="kicker">Additional materials</div><h2>From lecture to implementation</h2>
-<p>Our slide deck and simulation replays accompany the report. Source paths below refer to the project repository and may require access.</p>
+<section id="materials"><h2>Additional Materials</h2>
+<p>Some source files and recordings require repository or Google Drive access.</p>
 <div class="links"><a href="https://docs.google.com/presentation/d/13ThglTalSkOelx-kBhEtQpiBii_QRYM6Gxd7yET_q9Q/preview">Presentation ↗</a><a href="https://drive.google.com/file/d/1hFF4-I6H3GtRa2Fdd-rGgNfJTETvyVEz/view">Technical dossier ↗</a><a href="https://github.com/timothyypark/scenevla-206a/tree/main/assets/media">Media gallery ↗</a><a href="https://github.com/timothyypark/scenevla-206a/tree/main/v2">Website source ↗</a></div>
 <details><summary>Course references, code and launch files</summary>
 <table class="code"><thead><tr><th>Course</th><th>Application</th><th>Source or demonstration</th></tr></thead><tbody>
