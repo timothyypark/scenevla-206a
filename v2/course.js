@@ -15,3 +15,24 @@ if(nav){
   window.addEventListener('scroll',highlight,{passive:true});
   highlight();
 }
+
+const overview=document.querySelector('#project-video');
+const playOverview=document.querySelector('.overview-play');
+if(overview && playOverview){
+  if(overview.textTracks.length)overview.textTracks[0].mode='showing';
+  const showControls=()=>{
+    playOverview.hidden=true;
+    overview.controls=true;
+  };
+  overview.addEventListener('play',showControls,{once:true});
+  overview.addEventListener('error',showControls,{once:true});
+  if(overview.paused && !overview.error && !overview.currentTime){
+    overview.controls=false;
+    playOverview.hidden=false;
+  }
+  playOverview.addEventListener('click',()=>{
+    showControls();
+    overview.focus({preventScroll:true});
+    overview.play().catch(showControls);
+  });
+}

@@ -1,0 +1,246 @@
+WEBVTT
+
+00:00:02.500 --> 00:00:05.000
+Hello, everyone.
+My name is Timothy Park.
+
+00:00:05.000 --> 00:00:07.600
+Together with Surya Suresh and Tensr,
+
+00:00:07.600 --> 00:00:10.400
+one of our industry partners
+for the class,
+
+00:00:10.400 --> 00:00:12.300
+we developed SceneVLA,
+
+00:00:12.300 --> 00:00:16.600
+a scene graph–grounded language
+navigation system for drone flight.
+
+00:00:17.700 --> 00:00:22.300
+There’s a big opportunity for drones
+in warehouse logistics.
+
+00:00:22.300 --> 00:00:26.300
+Warehouses have very limited space
+on the ground,
+
+00:00:26.300 --> 00:00:29.800
+but there’s often plenty of open space
+
+00:00:29.800 --> 00:00:33.800
+above the aisles where drones could fly.
+
+00:00:33.800 --> 00:00:36.700
+Tensr works on ways to improve
+
+00:00:36.700 --> 00:00:40.100
+warehouse operations through automation.
+
+00:00:40.100 --> 00:00:42.700
+So this is one area
+
+00:00:42.700 --> 00:00:46.500
+they want to explore and master.
+
+00:00:47.200 --> 00:00:49.900
+They wanted to develop drones
+
+00:00:49.900 --> 00:00:53.300
+that could navigate inside a warehouse
+
+00:00:53.300 --> 00:00:57.000
+and make deliveries within it
+
+00:00:57.000 --> 00:00:59.000
+with minimal human intervention
+
+00:00:59.000 --> 00:01:01.100
+and as much automation as possible.
+
+00:01:01.100 --> 00:01:04.400
+That led to the question we tackled.
+
+00:01:04.400 --> 00:01:06.800
+How can drones understand and carry out
+
+00:01:06.800 --> 00:01:09.000
+delivery instructions autonomously?
+
+00:01:10.000 --> 00:01:12.100
+Here’s our test area.
+
+00:01:12.100 --> 00:01:14.600
+We wanted a controlled environment
+
+00:01:14.600 --> 00:01:18.900
+that still resembled the inside
+of a warehouse.
+
+00:01:18.900 --> 00:01:22.000
+PVC gates represent the shelves.
+
+00:01:22.000 --> 00:01:25.000
+We put different surfaces
+on those shelves,
+
+00:01:25.000 --> 00:01:27.000
+such as a pallet or a grate.
+
+00:01:27.000 --> 00:01:30.000
+We also have a corgi and a T. rex
+
+00:01:30.000 --> 00:01:32.800
+to mark places the drone might fly to
+
+00:01:32.800 --> 00:01:34.400
+to perform a task,
+
+00:01:34.400 --> 00:01:37.000
+such as transferring an item.
+
+00:01:38.400 --> 00:01:40.200
+How did we implement this?
+
+00:01:40.200 --> 00:01:42.200
+We built SceneVLA,
+
+00:01:42.200 --> 00:01:44.100
+a vision-language-action model.
+
+00:01:44.100 --> 00:01:46.300
+It takes in the full drone state,
+
+00:01:46.300 --> 00:01:49.500
+including position, velocity
+and orientation,
+
+00:01:49.500 --> 00:01:51.400
+images from the onboard camera,
+
+00:01:51.400 --> 00:01:53.800
+a task described in words
+
+00:01:53.800 --> 00:01:56.200
+and a 3D scene graph.
+
+00:01:56.200 --> 00:02:00.000
+The scene graph tells us
+where objects are
+
+00:02:00.000 --> 00:02:03.000
+in space and relative to each other.
+
+00:02:03.800 --> 00:02:07.200
+We feed all of this into SceneVLA,
+
+00:02:07.200 --> 00:02:09.800
+which outputs a set of waypoints
+
+00:02:09.800 --> 00:02:12.100
+that define a path for the drone.
+
+00:02:13.200 --> 00:02:16.300
+We pass these waypoints to a controller
+
+00:02:16.300 --> 00:02:19.200
+that runs PID feedback control
+
+00:02:19.200 --> 00:02:22.700
+to track the waypoints
+on our onboard Jetson.
+
+00:02:22.700 --> 00:02:26.000
+It uses Betaflight to steer the drone
+
+00:02:26.000 --> 00:02:29.500
+so it reaches its destination
+reliably and consistently.
+
+00:02:31.200 --> 00:02:35.200
+You’ll find demo videos and results
+throughout the website.
+
+00:02:35.200 --> 00:02:37.200
+I encourage you to watch them
+
+00:02:37.200 --> 00:02:39.900
+to see how the flights went
+
+00:02:39.900 --> 00:02:42.700
+and read our analysis of what happened.
+
+00:02:43.400 --> 00:02:46.500
+What do these results mean?
+
+00:02:46.500 --> 00:02:50.200
+So far, we’ve tested the system
+in a controlled environment.
+
+00:02:50.200 --> 00:02:52.300
+You can see the nets around the area.
+
+00:02:52.300 --> 00:02:55.000
+There are fewer hazards here
+
+00:02:55.000 --> 00:02:57.400
+than you’d find in a real warehouse.
+
+00:02:57.400 --> 00:03:00.500
+As the system becomes more robust,
+
+00:03:00.500 --> 00:03:04.400
+we can move toward using drones
+for autonomous deliveries
+
+00:03:04.400 --> 00:03:08.100
+in warehouses and other tight spaces.
+
+00:03:09.200 --> 00:03:13.000
+We want to move away from
+programming routes by hand,
+
+00:03:13.000 --> 00:03:15.700
+like flying from point A to point B.
+
+00:03:15.700 --> 00:03:19.000
+Instead, we’d like to describe the task
+in everyday language.
+
+00:03:19.000 --> 00:03:21.700
+“Take this box to the other side
+
+00:03:21.700 --> 00:03:25.000
+and put it next to XYZ.”
+
+00:03:25.000 --> 00:03:27.600
+These are the kinds of instructions
+
+00:03:27.600 --> 00:03:30.000
+we want drones to handle in the future.
+
+00:03:30.000 --> 00:03:34.000
+We believe this project is a big step
+toward that goal.
+
+00:03:35.500 --> 00:03:40.000
+I’d like to thank Tensr
+for making this possible.
+
+00:03:40.000 --> 00:03:42.200
+We had a lot of help from
+
+00:03:42.200 --> 00:03:47.000
+Eric, CK, Miller, Ben, Grant and Kevin.
+
+00:03:47.000 --> 00:03:48.500
+Thank you all.
+
+00:03:48.500 --> 00:03:51.100
+I encourage you to look through
+our implementation.
+
+00:03:51.100 --> 00:03:52.900
+Thanks for watching.
+

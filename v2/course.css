@@ -178,7 +178,17 @@ footer{font-size:12px}
 .partner{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:4px}
 .wordmark{display:block;overflow:hidden;width:92px;height:31px}
 .wordmark img{width:184px;max-width:none;height:auto;transform:translate(-25%,-25%)}
-.feature img{height:auto;border-radius:0}
+.feature{scroll-margin-top:88px}
+.feature .film{position:relative}
+#project-video::cue{background-color:rgba(10,18,32,.92);color:white}
+#project-video{aspect-ratio:8/5;height:auto;object-fit:contain;border-radius:0;background:#000}
+#project-video:not([controls]){object-fit:cover}
+.overview-play{position:absolute;inset:0;width:100%;height:100%;padding:clamp(12px,1.6vw,22px);border:0;background:linear-gradient(transparent 58%,#0b142958);cursor:pointer;color:white;font:inherit;font-weight:600;font-size:clamp(14px,1.2vw,16px);line-height:1.35}
+.overview-play:not([hidden]){display:flex;align-items:flex-end}
+.overview-play:focus-visible{outline-offset:-5px}
+.overview-play span{display:flex;align-items:center;gap:9px;padding:12px 17px;border-radius:999px;background:#12213af2;box-shadow:0 2px 12px #0002}
+.overview-play:hover span,.overview-play:focus-visible span{background:var(--blue)}
+.overview-play time{font-size:.9em;font-weight:450;padding-left:10px;border-left:1px solid #ffffff65;font-variant-numeric:tabular-nums}
 .diagram .flow strong{margin-bottom:6px}
 .diagram .flow div{padding:16px 10px;line-height:1.42}
 #results .recording{margin:0}
