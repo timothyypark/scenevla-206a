@@ -1,13 +1,4 @@
-const menu=document.querySelector('.menu'),nav=document.querySelector('#nav');
-menu.hidden=false;
-function expand(open){
-  menu.setAttribute('aria-expanded',String(open));
-  menu.textContent=open?'Close':'Menu';
-  nav.classList.toggle('open',open);
-}
-menu.onclick=()=>expand(!nav.classList.contains('open'));
-document.addEventListener('click',e=>{if(!menu.contains(e.target))expand(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape' && nav.classList.contains('open')){expand(false);menu.focus()}});
+const nav=document.querySelector('#nav');
 const yaw=document.getElementById('yaw');
 function update(){
   const a=+yaw.value, angle=a*Math.PI/180;
