@@ -56,7 +56,7 @@
 <h2>Design</h2>
 <p class="intro">The drone had to follow the instruction, clear obstacles, stay within its motion limits, hover between commands and respond safely to failures.</p>
 <div class="diagram panel">
-<div class="flow"><div><small>5A · 6A/B</small><strong>Sense</strong>Image + pose</div><div><small>Frames · 0B–2B</small><strong>Plan</strong>Instruction + map</div><div><small>Planning · 10A</small><strong>Waypoints</strong>Position + yaw</div><div><small>Control · 11A–13A</small><strong>Track</strong>Tilt + throttle</div><div><small>Dynamics · 10B</small><strong>Fly</strong>Motors + airframe</div></div>
+<div class="flow"><div><small>Camera geometry</small><strong>Sense</strong>Image + pose</div><div><small>Coordinate frames</small><strong>Plan</strong>Instruction + map</div><div><small>Path planning</small><strong>Waypoints</strong>Position + yaw</div><div><small>Feedback control</small><strong>Track</strong>Tilt + throttle</div><div><small>Dynamics</small><strong>Fly</strong>Motors + airframe</div></div>
 <div class="return">↶ &nbsp; Measured state returns to the controller and planner</div>
 </div>
 <div class="split half"><div><h3>Planner and controller interfaces</h3>
@@ -69,8 +69,8 @@
 <dt>Separate planning and control</dt><dd>A fast controller keeps stabilizing the drone while the planner computes. It can still track a poor target accurately. We did not measure long-term durability or energy savings.</dd></dl></details>
 </section>
 <section id="implementation"><h2>Implementation</h2>
-<article id="cameras"><div class="ref">Lectures 5A, 6A/B · Lab 6</div><h3>Camera geometry and warehouse reconstruction</h3>
-<p>We applied the pinhole camera model from class to relate image features across views. A floor homography placed the launch mat in the warehouse map. Eight floor correspondences gave a <b>4.1 cm RMS</b> alignment residual.</p>
+<article id="cameras"><h3>Camera geometry and warehouse reconstruction</h3>
+<p>We used the pinhole camera model to relate 3D points to matching features in different images. A floor homography placed the launch mat in the warehouse map. Eight floor correspondences gave a <b>4.1 cm RMS</b> alignment residual.</p>
 <div class="paired">
 <figure><video controls playsinline muted preload="metadata" src="../assets/media/warehouse-bare.mp4#t=0.1" aria-label="Warehouse Gaussian splat before placing obstacles"></video><figcaption>Gaussian splats provide camera appearance.</figcaption></figure>
 <figure><video controls playsinline muted preload="metadata" src="../assets/media/warehouse-populated.mp4#t=0.1" aria-label="Warehouse after placing gates and landmarks"></video><figcaption>CAD gates supply physical collision geometry.</figcaption></figure>
@@ -79,8 +79,8 @@
 <div class="eq">λ p̃ = K [ R<sub>CW</sub> | t<sub>CW</sub> ] P̃<sub>W</sub></div>
 <p>The camera pose maps a world point into camera coordinates. Intrinsics K project it onto the image. SuperPoint and LightGlue produced 135, 180 and 349 inliers over three photo alignments, with median reprojection errors of 1.7–1.9 pixels at 1,000-pixel width. The warehouse perimeter fit had a separate 0.253 m RMS residual. The local mat fit describes only the floor registration.</p><a href="../assets/figures/placement-plan.png">Compare the photo estimates and simulated layout ↗</a></details></article>
 <article id="frames" class="split">
-<div><div class="ref">Lectures 0B–2B · Lab 3</div><h3>Coordinate frames</h3>
-<p>Using the rigid transformations from Lab 3, we composed the drone’s pose with the camera mount transform to express camera observations in the scene graph’s world frame.</p>
+<div><h3>Coordinate frames</h3>
+<p>We composed two rigid transformations, the drone’s pose in the world and the camera’s pose on the drone, to express observations in the scene graph’s world frame.</p>
 <div class="eq">g<sub>WC</sub> = g<sub>WB</sub> g<sub>BC</sub><br>p<sub>W,i</sub> = p<sub>W,0</sub> + R<sub>z</sub>(ψ<sub>0</sub>) Δp<sub>h,i</sub></div>
 <p>We rotated all three predicted offsets by the starting yaw. Each starts from the same pose, with up aligned to world vertical.</p>
 <details><summary>From pose to training label</summary><p>A quaternion represents the full body rotation. We use its yaw alone for the heading frame and keep the full rotation for the camera transform. The inverse rotation gives the label.</p><div class="eq">Δp<sub>h,i</sub> = R<sub>z</sub>(−ψ<sub>0</sub>)(p<sub>W,i</sub> − p<sub>W,0</sub>)<br>Δψ<sub>i</sub> = wrap(ψ<sub>i</sub> − ψ<sub>0</sub>)</div></details></div>
@@ -99,8 +99,8 @@
 <div class="reading" id="offset">1 m forward → (0.82, 0.57) m in world XY</div></figure>
 </article>
 <article id="planning" class="split">
-<div><div class="ref">Lecture 10A · HW8</div><h3>Path planning and gate clearance</h3>
-<p>We applied the obstacle inflation method from HW8. Our first generator checked a spherical camera envelope along straight segments. If a segment was blocked, it searched 10 cm and then 5 cm grids with A*. We used quintic timing to limit speed, acceleration and jerk.</p>
+<div><h3>Path planning and gate clearance</h3>
+<p>We used configuration space to account for clearance. Our first path generator expanded obstacles by the radius of a sphere around the camera and checked each straight segment for collisions. If a segment was blocked, it searched 10 cm and then 5 cm grids with A*. We used quintic timing to limit speed, acceleration and jerk.</p>
 <p>For Scene 2 we checked the full vehicle envelope. A 1.169 m opening and a 0.337 m radius leave about <b>25 cm on either side</b> at the center.</p>
 <div class="eq">1.169 / 2 − 0.337 = 0.2475 m</div>
 <details><summary>From path to timed trajectory</summary><p>For normalized time u, the initial timing profile was 10u³ − 15u⁴ + 6u⁵. The later continuous generator preserved position, velocity and acceleration between segments. Online, we used PCHIP and cubic Hermite interpolation with continuous velocity. We checked references against 1.25 m/s, 4 m/s² and 1.5 rad/s yaw rate. Acceleration can jump at knots.</p></details></div>
@@ -116,7 +116,7 @@
 <figcaption>Illustrative path · Scene 2 clearance <a href="../assets/media/gate-colliders.png">Original gate colliders ↗</a></figcaption></figure>
 </article>
 <article id="dynamics" class="split">
-<div><div class="ref">Lectures 1A, 10B, 12A–13A</div><h3>Vehicle dynamics</h3>
+<div><h3>Vehicle dynamics</h3>
 <p>We used Newton–Euler dynamics to test whether the simulated Archer B2 could track each timed path. The calibrated model included first-order motor response with time constants of 6 ms for increasing thrust and 11 ms for decreasing thrust.</p>
 <div class="eq">m v̇ = m g<sub>W</sub> + R f<sub>B</sub> + f<sub>drag</sub><br>J ω̇ + ω × (J ω) = τ<br>Ṫ = (T<sub>cmd</sub> − T) / τ<sub>m</sub></div>
 <details><summary>Rotation update and simulator parameters</summary><p>The matrix exponential advances orientation under constant body angular velocity over a short interval.</p><div class="eq">R<sub>k+1</sub> = R<sub>k</sub> exp([ω<sub>k</sub>]× Δt)</div><p>The upstream vehicle mass was 1.625 kg with principal inertias of 0.00829, 0.00966 and 0.01793 kg·m². Isaac Sim and Isaac Lab provided the environment, with geometric control and Betaflight software-in-the-loop. These calibration values apply to the simulation. We have yet to measure the model’s accuracy against the demonstration drone.</p></details></div>
@@ -128,17 +128,15 @@
 <circle cx="205" cy="140" r="5" fill="white"/>
 <g font-size="15" font-weight="600"><text x="253" y="40" fill="#2454d8">Thrust</text><text x="217" y="244" fill="#b34c22">Weight</text><text x="41" y="164" fill="#405674">Drag</text></g></svg></div><figcaption>Tilting the drone directs part of its thrust forward.</figcaption></figure>
 </article>
-<article id="training"><div class="ref">Planning + dynamics · Lectures 10A and 10B</div>
-<h3>Training flight generation</h3>
+<article id="training"><h3>Training flight generation</h3>
 <p>All 1,000 initial paths failed a clearance or motion check. The 598 paths with insufficient clearance required rerouting. We could address excessive speed or acceleration on the remaining 402 by changing the timing.</p>
 <div class="bar" aria-label="598 clearance failures and 402 motion-limit failures"><span>598 <small>Clearance</small></span><span>402 <small>Motion limits</small></span></div>
 <p>We tested each replacement with the simulated controller before rendering images. The 1,000 replacements passed <b>3,000 CPU stress trials</b>. We used 24 pilot demonstrations to design smoother transitions for another 256 simulated flights.</p>
 <details><summary>Stress conditions and pilot data</summary><p>Each candidate faced nominal conditions, a 4% mass increase with a start offset, and a 5% reduction in roll and pitch authority with an offset. We also checked passage order, camera framing and terminal hover in recorded flights.</p><img src="../assets/figures/flight-controls.png" loading="lazy" alt="Analysis of pilot stick commands and gate crossing speeds used to inform continuous trajectory generation"></details>
 </article>
-<article id="learning"><div class="ref">Beyond the course</div>
-<h3>VLA training</h3>
+<article id="learning"><h3>VLA training</h3>
 <p>Our two releases supplied 150,738 training windows. We fine-tuned DroneVLN, based on OpenVLA-Mini, for about 15 hours. Given an image, pose, scene graph and instruction, it predicts 12 tokens encoding forward, left, up and relative yaw at 0.5, 1.0 and 1.5 seconds.</p></article>
-<article id="feedback"><div class="ref">Lectures 11A–13A · HW9 · Lab 7</div><h3>Physical flight controller</h3>
+<article id="feedback"><h3>Physical flight controller</h3>
 <p>We implemented a <b>50 Hz</b> feedback controller with Mingliang from Tensr on the onboard Jetson. It maintained hover during inference and tracked each waypoint once Astra returned a plan.</p>
 <div class="control">
 <div class="controltop"><b>Hover and observe</b><span>→</span><b>Astra plans</b><span>→</span><b>Fly each waypoint</b><span>↺</span></div>
@@ -147,13 +145,13 @@
 </div>
 <div class="controlsource"><a href="https://docs.google.com/presentation/d/13ThglTalSkOelx-kBhEtQpiBii_QRYM6Gxd7yET_q9Q/preview?slide=id.hdf4a1951696ffc8_0_422">Controller diagram adapted from slide 18 ↗</a></div>
 <div class="loops">
-<div><h4>Position</h4><p>We applied PD control from Lab 7 to compute the desired acceleration from horizontal position and velocity errors. This acceleration set the tilt angle.</p></div>
+<div><h4>Position</h4><p>We used proportional–derivative (PD) control to compute the desired acceleration from horizontal position and velocity errors. This acceleration set the tilt angle.</p></div>
 <div class="eq">a<sub>d</sub> = k<sub>p</sub> e + k<sub>d</sub> ė<br>θ<sub>d</sub> = atan(a<sub>d</sub> / g)</div>
-<div><h4>Height</h4><p>Lecture 12A’s integral action with PD helped us correct persistent height error. Hover throttle balances weight, and PID supplies the correction.</p></div>
+<div><h4>Height</h4><p>Hover throttle balances the drone’s weight. We added integral action to the PD controller to correct persistent altitude errors.</p></div>
 <div class="eq">u = u<sub>hover</sub> + k<sub>p</sub> e<sub>z</sub> + k<sub>i</sub> ∫ e<sub>z</sub> dt + k<sub>d</sub> ė<sub>z</sub></div>
 <div><h4>Attitude</h4><p>We converted tilt error into a body-rate command. With ideal rate tracking and fixed desired tilt, the error decays as a first-order system.</p></div>
 <div class="eq">ω<sub>d</sub> = k<sub>θ</sub> (θ<sub>d</sub> − θ)<br>ė<sub>θ</sub> = −k<sub>θ</sub> e<sub>θ</sub></div>
-<div><h4>Velocity estimation and limits</h4><p>As in HW9, we estimated velocity by finite differences and filtered it at 5 Hz. Saturation bounded the commands. Anti-windup limited integral buildup when a command hit its limit.</p></div>
+<div><h4>Velocity estimation and limits</h4><p>We estimated velocity using finite differences and applied a 5 Hz low-pass filter. Saturation bounded the commands. Anti-windup limited integral buildup when a command hit its limit.</p></div>
 <div class="eq">v<sub>k</sub> ≈ (p<sub>k</sub> − p<sub>k−1</sub>) / Δt<br>v̂<sub>k</sub> = v̂<sub>k−1</sub> + α(v<sub>k</sub> − v̂<sub>k−1</sub>)</div>
 </div>
 <details><summary>How the second-order prediction follows from PD</summary><p>For a fixed target r and position x, e = r − x. If the vehicle follows the acceleration command exactly, then ë = −a<sub>d</sub>. Substituting the PD equation yields the characteristic polynomial below.</p>
@@ -165,8 +163,8 @@ filtered += alpha * (velocity - filtered)
 accel = kp * error - kd * filtered
 tilt = atan(accel / gravity)</code></pre></details>
 </article>
-<article id="ros"><div class="ref">Labs 1–2 · ROS</div><h3>ROS integration and safety</h3>
-<p>We used ROS nodes and topics from our first labs to separate slower waypoint requests from the control loop. Every 20 ms, the safety supervisor checked the geofence, MoCap availability, watchdog and pilot override. We configured the drone to land if it lost MoCap.</p>
+<article id="ros"><h3>ROS integration and safety</h3>
+<p>We used ROS nodes and topics to separate waypoint requests from the 50 Hz control loop. Every 20 ms, the safety supervisor checked the geofence, MoCap availability, watchdog and pilot override. We configured the drone to land if it lost MoCap.</p>
 <details><summary>Hardware and software connections</summary>
 <div class="rosgraph"><div><strong>Astra</strong><span>Waypoints ↓</span></div><div><strong>MoCap</strong><span>Measured pose ↓</span></div><div><strong>Jetson controller · 50 Hz</strong><span>Body rates and throttle ↓</span></div><div><strong>Betaflight → Motors</strong></div></div>
 <dl><dt>Planner → Jetson</dt><dd>Waypoints set the next targets. MoCap supplies measured pose to the Jetson controller.</dd>
@@ -217,16 +215,16 @@ tilt = atan(accel / gravity)</code></pre></details>
 <section id="materials"><h2>Additional Materials</h2>
 <p>Some source files and recordings require repository or Google Drive access.</p>
 <div class="links"><a href="https://docs.google.com/presentation/d/13ThglTalSkOelx-kBhEtQpiBii_QRYM6Gxd7yET_q9Q/preview">Presentation ↗</a><a href="https://drive.google.com/file/d/1hFF4-I6H3GtRa2Fdd-rGgNfJTETvyVEz/view">Technical dossier ↗</a><a href="https://github.com/timothyypark/scenevla-206a/tree/main/assets/media">Media gallery ↗</a><a href="https://github.com/timothyypark/scenevla-206a/tree/main/v2">Website source ↗</a></div>
-<details><summary>Course references, code and launch files</summary>
-<table class="code"><thead><tr><th>Course</th><th>Application</th><th>Source or demonstration</th></tr></thead><tbody>
-<tr><th>5A, 6A/B · Lab 6</th><td>Reconstruction</td><td><a href="../assets/figures/placement-plan.png">Placement analysis ↗</a></td></tr>
-<tr><th>0B–2B · Lab 3</th><td>Transforms</td><td><a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/drone_vla/waypoint_labels.py">waypoint_labels.py ↗</a></td></tr>
-<tr><th>10A · HW8</th><td>Route search, timing</td><td><a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/docs/vla/synthetic_collection.md">synthetic_collection.md ↗</a></td></tr>
-<tr><th>1A, 10B, 12A–13A</th><td>Dynamics</td><td><a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/hardware/archer_b2.yaml">archer_b2.yaml ↗</a></td></tr>
-<tr><th>10A/B</th><td>Qualification</td><td><a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/docs/vla/controller_dataset.md">controller_dataset.md ↗</a></td></tr>
-<tr><th>11A–13A · Lab 7 · HW9</th><td>PID, filtering</td><td><a href="#feedback">Physical control loops ↑</a></td></tr>
-<tr><th>Labs 1–2</th><td>ROS</td><td><a href="#ros">Hardware interfaces ↑</a></td></tr>
-<tr><th>Project extension</th><td>Launch simulation</td><td><a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/scripts/run_vla_inference.sh">run_vla_inference.sh ↗</a></td></tr></tbody></table>
+<details><summary>Code and supporting materials by topic</summary>
+<table class="code"><thead><tr><th>Topic</th><th>Application</th><th>Source or demonstration</th></tr></thead><tbody>
+<tr><th>Camera geometry</th><td>Warehouse reconstruction</td><td><a href="../assets/figures/placement-plan.png">Placement analysis ↗</a></td></tr>
+<tr><th>Rigid transformations</th><td>Heading-relative waypoints</td><td><a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/drone_vla/waypoint_labels.py">waypoint_labels.py ↗</a></td></tr>
+<tr><th>Path planning</th><td>A* search and trajectory timing</td><td><a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/docs/vla/synthetic_collection.md">synthetic_collection.md ↗</a></td></tr>
+<tr><th>Rigid-body dynamics</th><td>Vehicle and motor model</td><td><a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/hardware/archer_b2.yaml">archer_b2.yaml ↗</a></td></tr>
+<tr><th>Trajectory feasibility</th><td>Clearance and motion checks</td><td><a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/docs/vla/controller_dataset.md">controller_dataset.md ↗</a></td></tr>
+<tr><th>Feedback control</th><td>PID and velocity filtering</td><td><a href="#feedback">Physical control loops ↑</a></td></tr>
+<tr><th>ROS</th><td>Communication between nodes</td><td><a href="#ros">Hardware interfaces ↑</a></td></tr>
+<tr><th>Waypoint inference</th><td>Simulation launch</td><td><a href="https://github.com/timothyypark/isaac_drone_vla/blob/4bae68be0d071bf491e35f40e30326992bbc2903/scripts/run_vla_inference.sh">run_vla_inference.sh ↗</a></td></tr></tbody></table>
 <p>We used USD to describe the simulated robot and gate geometry. <a href="../assets/media/gate-colliders.png">View gate collision shapes ↗</a></p></details>
 <details><summary>Additional simulation recordings</summary><div class="links"><a href="../assets/media/warehouse-first-scene.mp4">First warehouse reconstruction ↗</a><a href="../assets/media/original-gate-comparison.mp4">Original gate comparison ↗</a><a href="../assets/media/warehouse-dronevln.mp4">DroneVLN replay ↗</a><a href="../assets/media/warehouse-astra.mp4">Astra replay ↗</a></div></details>
 </section></div></main>
