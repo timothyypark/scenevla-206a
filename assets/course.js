@@ -36,3 +36,11 @@ if(overview && playOverview){
     overview.play().catch(showControls);
   });
 }
+const setupLink=document.querySelector('a[data-start][href="#overview"]');
+if(overview && setupLink){
+  setupLink.addEventListener('click',event=>{
+    if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    overview.currentTime=Number(setupLink.dataset.start);
+    overview.play().catch(()=>{overview.controls=true; if(playOverview) playOverview.hidden=true;});
+  });
+}

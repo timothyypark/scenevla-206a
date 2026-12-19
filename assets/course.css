@@ -218,3 +218,8 @@ footer{font-size:12px}
 
 .recording:not(.wide-view) video{aspect-ratio:16/9;object-fit:contain;background:#121c2a}
 .recording.wide-view video{aspect-ratio:1280/438}
+
+#conclusion .limits{max-width:870px}
+#conclusion th[scope=row],.hardware th[scope=row]{width:29%;vertical-align:top}
+.hardware td,#conclusion td{color:var(--grey);vertical-align:top}
+p code{font:0.9em var(--mono);overflow-wrap:anywhere}

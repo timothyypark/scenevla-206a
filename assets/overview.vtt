@@ -104,10 +104,10 @@ such as transferring an item.
 How did we implement this?
 
 00:01:40.200 --> 00:01:42.200
-We built SceneVLA,
+For our planner, we used
 
 00:01:42.200 --> 00:01:44.100
-a vision-language-action model.
+our finetuned VLA.
 
 00:01:44.100 --> 00:01:46.300
 It takes in the full drone state,
@@ -133,7 +133,8 @@ where objects are
 in space and relative to each other.
 
 00:02:03.800 --> 00:02:07.200
-We feed all of this into SceneVLA,
+We feed all of this into
+our finetuned VLA,
 
 00:02:07.200 --> 00:02:09.800
 which outputs a set of waypoints

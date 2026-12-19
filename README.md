@@ -1,28 +1,18 @@
 # SceneVLA | EECS 206A
 
-Technical report for UC Berkeley EECS 206A, Group 42, Fall 2026.
+UC Berkeley · Group 42 · Fall 2026
 
-Project website: https://timothyypark.github.io/scenevla-206a/
+[Project report](https://timothyypark.github.io/scenevla-206a/) · [Flight demos](https://timothyypark.github.io/scenevla-206a/demos.html)
 
-## Repository structure
+## Update the site
 
-- `sections/`: seven independent, reviewable report sections
-- `assets/site.css` and `assets/site.js`: responsive site layout and navigation
-- `assets/figures/`: project-derived figures (not illustrative photographs)
-- `assets/media/`: curated original simulation clips and stills
-- `docs/media-sources.json`: source revision, paths and checksums for the selected media
-- `scripts/build.py`: dependency-free generator with anchor and local asset checks
-- `index.html`: built report served by GitHub Pages
-- `docs/owner-checklist.md`: outstanding evidence / confirmation
-- `docs/evidence-review.md`: section review summary
+Edit `index.html` and `demos.html` directly. The pages share `assets/course.css` and `assets/course.js`. GitHub Pages serves the repository root on `main`. The old `sections/` fragments are archived and no longer feed the site.
 
-## Build and preview
+Run these commands from the repository root with Python 3 to check links, media and controls, then preview the site.
 
 ```sh
 python3 scripts/build.py
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000. Edit the source fragments, not the generated index. Commit the generated index after editing. Supplemental analysis lives in native <details> blocks within the relevant sections; keep the default narrative concise. GitHub Pages serves the root of the main branch; enable Pages under repository Settings → Pages → Deploy from a branch → main / (root).
-
-The report separates calibrated simulated dynamics, closed-loop experiments and the physical demonstration. Claims requiring further evidence are labeled directly in the report. Only selected simulation media are included; the complete source media archive and private implementation remain separate.
+Open [the report](http://localhost:8000/) and [the gallery](http://localhost:8000/demos.html). The project overview retains its Zoom narration and English captions. Other local videos start muted.
