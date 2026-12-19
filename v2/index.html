@@ -225,7 +225,15 @@ tilt = atan(accel / gravity)</code></pre></div>
 <p>Separating planning from control let us test our own model and Astra on the same tasks before flying on hardware. The gate replay showed why both levels matter. The drone can follow each waypoint accurately and still fall short of its destination. We would next train across more layouts and check each new route for both clearance and progress toward the goal.</p>
 </section>
 <section id="team"><h2>Team</h2>
-<h3>Timothy Park &amp; Surya Suresh</h3><p>We developed SceneVLA for EECS 206A at UC Berkeley. We worked with the Tensr team on pilot demonstrations, the onboard flight controller and physical testing.</p>
+<p><strong>Timothy Park and Surya Suresh</strong> developed SceneVLA for EECS 206A at UC Berkeley. We worked with the Tensr team on pilot demonstrations, the onboard flight controller and physical testing.</p>
+<article id="surya-suresh">
+<h3>Surya Suresh</h3>
+<p>Surya is an M.Eng. student in EECS at UC Berkeley, focusing on robotics. He holds a B.S. in Computer Science and Engineering from Ohio State. His interests are in computer vision and robot perception.</p>
+<p>He has worked on Mars localization at NASA’s Jet Propulsion Laboratory, satellite software for Starlink at SpaceX, and autonomous drones at Ohio State, where he led a perception team. He is a co-author of an ICRA 2026 paper on visual localization.</p>
+<h4>Contributions to SceneVLA</h4>
+<p>Surya built 3D models of the gates and landmarks for the simulation, matching them to the real objects in the test area. He researched scene graph representations for SceneVLA and designed the structured format the planner uses to understand the warehouse layout.</p>
+<p>He played a major role in tuning the drone’s waypoint-following controller and adjusting the simulated dynamics to better match the real drone. He tested the tasks on hardware and filmed the <a href="#flights">final flight demonstrations</a>.</p>
+</article>
 </section>
 <section id="materials"><h2>Additional Materials</h2>
 <div class="links"><a href="demos.html">Simulation and physical flight demos ↗</a><a href="https://github.com/timothyypark/isaac_drone_vla/tree/feature/vla-waypoint-inference">Project code (private repository) ↗</a></div>
